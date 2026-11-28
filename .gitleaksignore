@@ -1,0 +1,5 @@
+# Gitleaks ignore file
+# False positives from test scripts with mock tokens
+
+# Production test script uses example tokens for testing
+scripts/prod_test.sh:curl-auth-header
