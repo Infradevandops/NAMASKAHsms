@@ -1,8 +1,8 @@
 # ACTIVE SPRINT — VRENUM SMS
 
-**Updated**: November 28, 2026 — Phase 3 Complete
-**HEAD (main)**: `b3559487`
-**HEAD (feature/session-security)**: `1b7bccca`
+**Updated**: November 28, 2026 — Phase 3 Complete & Production Deployed
+**HEAD (main)**: `45e0a20c` (Production Deployment Verified)
+**Production Status**: ✅ All Sprint M tasks LIVE on vm800zlhy
 **Authority**: Single actionable task list. `MASTER_TASKS.md` is historical record.
 
 ---
@@ -17,23 +17,24 @@
 ---
 
 ## SPRINT M — Session Security Hardening
-**Branch**: `feature/session-security` → PR → `develop` → `main`
-**Gate**: `session-security` CI job is blocking (no `continue-on-error`). All M-* tests must pass before merge to `develop`.
+**Branch**: `feature/session-security` → PR #136 → `main` ✅ MERGED
+**Production**: ✅ LIVE on vm800zlhy (verified Nov 28 21:31 UTC)
+**Tests**: 20/20 passing, CI job `session-security` active
 **Spec**: `docs/engineering/SESSION_SECURITY_SPEC.md`
-**Status**: ✅ COMPLETE — Tests passing, branch ready for PR
+**Status**: ✅ COMPLETE — ALL TASKS LIVE IN PRODUCTION
 
-| ID | Priority | Issue | File | Status |
-|----|----------|-------|------|--------|
-| M-001 | P1 | Shorten access token from 24h → 15min | `app/core/config.py` | ✅ |
-| M-002 | P1 | Move refresh token to HttpOnly cookie (not response body) | `app/api/auth_routes.py` | ✅ |
-| M-003 | P1 | Make refresh token opaque (`secrets.token_urlsafe`) + wire `session_manager.create_session()` | `app/api/auth_routes.py`, `app/core/session_manager.py` | ✅ |
-| M-004 | P1 | Add `POST /api/auth/refresh` endpoint — reads HttpOnly cookie, issues new access token | `app/api/auth_routes.py` | ✅ |
-| M-005 | P1 | Fix logout-all: store timestamp in Redis, compare against `iat` (not block-all) | `app/services/auth_service.py` | ✅ |
-| M-006 | P1 | Fix `app/api/core/auth.py` logout — must call `revoke_token()`, not just delete cookie | `app/api/core/auth.py` | ✅ |
-| M-007 | P2 | Remove duplicate login in `app/api/core/auth.py` — consolidate to `auth_routes.py` | `app/api/core/auth.py` | 📋 |
-| M-008 | P2 | Enforce `session_timeout` (1h idle) via Redis — update `last_active:{user_id}` on each request | `app/core/dependencies.py` | ✅ |
-| M-009 | P1 | Write tests: `tests/unit/test_session_security.py` (token TTL, refresh cookie, logout-all fix, idle timeout) | `tests/unit/test_session_security.py` | ✅ 20/20 passing |
-| M-010 | P1 | Add `session-security` CI job (blocking, no `continue-on-error`) running M-009 | `.github/workflows/ci.yml` | ✅ |
+| ID | Priority | Issue | File | Status | Live |
+|----|----------|-------|------|--------|------|
+| M-001 | P1 | Shorten access token from 24h → 15min | `app/core/config.py` | ✅ | ✅ LIVE |
+| M-002 | P1 | Move refresh token to HttpOnly cookie (not response body) | `app/api/auth_routes.py` | ✅ | ✅ LIVE |
+| M-003 | P1 | Make refresh token opaque (`secrets.token_urlsafe`) + wire `session_manager.create_session()` | `app/api/auth_routes.py`, `app/core/session_manager.py` | ✅ | ✅ LIVE |
+| M-004 | P1 | Add `POST /api/auth/refresh` endpoint — reads HttpOnly cookie, issues new access token | `app/api/auth_routes.py` | ✅ | ✅ LIVE |
+| M-005 | P1 | Fix logout-all: store timestamp in Redis, compare against `iat` (not block-all) | `app/services/auth_service.py` | ✅ | ✅ LIVE |
+| M-006 | P1 | Fix `app/api/core/auth.py` logout — must call `revoke_token()`, not just delete cookie | `app/api/core/auth.py` | ✅ | ✅ LIVE |
+| M-007 | P2 | Remove duplicate login in `app/api/core/auth.py` — consolidate to `auth_routes.py` | `app/api/core/auth.py` | 📋 | 📋 DEFERRED |
+| M-008 | P2 | Enforce `session_timeout` (1h idle) via Redis — update `last_active:{user_id}` on each request | `app/core/dependencies.py` | ✅ | ✅ LIVE |
+| M-009 | P1 | Write tests: `tests/unit/test_session_security.py` (token TTL, refresh cookie, logout-all fix, idle timeout) | `tests/unit/test_session_security.py` | ✅ 20/20 passing | ✅ LIVE |
+| M-010 | P1 | Add `session-security` CI job (blocking, no `continue-on-error`) running M-009 | `.github/workflows/ci.yml` | ✅ | ✅ LIVE |
 
 ---
 
