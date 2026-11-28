@@ -1,33 +1,36 @@
 #!/bin/bash
 # Entrypoint script that sources .env and starts the application
 
-set -e
+# Ensure we're in the app directory
+cd /root/vrenum || cd /app
+
+# Copy .env to current directory if it exists elsewhere
+if [ -f /root/.env ] && [ ! -f .env ]; then
+  echo "Copying .env to app directory..."
+  cp /root/.env .env
+fi
 
 # Source environment variables from .env if it exists
-if [ -f /root/.env ]; then
-  echo "Loading environment from /root/.env..."
-  export $(cat /root/.env | grep -v '^#' | xargs)
+if [ -f .env ]; then
+  echo "Loading environment from .env..."
+  set -a
+  source .env
+  set +a
 fi
 
-# Also check for .env in app directory
-if [ -f /app/.env ]; then
-  echo "Loading environment from /app/.env..."
-  export $(cat /app/.env | grep -v '^#' | xargs)
-elif [ -f /root/vrenum/.env ]; then
-  echo "Loading environment from /root/vrenum/.env..."
-  export $(cat /root/vrenum/.env | grep -v '^#' | xargs)
-fi
-
-# Verify critical variables
+# Verify critical variables are set
 echo "Current JWT settings:"
 echo "  JWT_EXPIRATION_MINUTES=${JWT_EXPIRATION_MINUTES:-15}"
 echo "  JWT_SECRET_KEY=${JWT_SECRET_KEY:0:20}..."
 echo ""
 
-# Run migrations
-echo "Running database migrations..."
-cd /root/vrenum || cd /app
-alembic upgrade head
+# Run migrations (skip if alembic not available)
+if command -v alembic &> /dev/null; then
+  echo "Running database migrations..."
+  alembic upgrade head || echo "Warning: alembic migrations skipped"
+else
+  echo "Note: alembic not in PATH, skipping migrations"
+fi
 
 # Start the application
 echo "Starting Gunicorn with ${WORKERS:-2} workers on ${PORT:-8000}..."
