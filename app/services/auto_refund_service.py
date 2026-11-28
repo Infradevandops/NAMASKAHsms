@@ -210,7 +210,17 @@ class AutoRefundService:
                         verification_id=verification_id,
                         service=verification.service_name,
                         reason=_reason_display,
+                        refund_amount=refund_amount_float,
+                        new_balance=new_balance,
                     )
+
+                # Always fire refund notification regardless of reason
+                await notification_dispatcher.on_refund_completed(
+                    user_id=verification.user_id,
+                    amount=refund_amount_float,
+                    reference=transaction_reference,
+                    new_balance=new_balance,
+                )
 
                 logger.info(f"✓ Refund notification sent to {verification.user_id}")
             except Exception as e:

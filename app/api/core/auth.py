@@ -4,8 +4,9 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -38,8 +39,9 @@ async def login(login_data: LoginRequest, db: Session = Depends(get_db)):
         access_token = auth_service.create_user_token(user)
 
         from app.core.config import get_settings as _settings
+
         _s = _settings()
-        _expiry_seconds = _s.jwt_expiration_hours * 3600
+        _expiry_seconds = _s.jwt_expiry_seconds
 
         response = JSONResponse(
             content={
@@ -85,9 +87,7 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
         # Create new user
         auth_service = AuthService(db)
-        user = auth_service.create_user(
-            email=user_data.email, password=user_data.password, tier="freemium"
-        )
+        user = auth_service.create_user(email=user_data.email, password=user_data.password, tier="freemium")
 
         return UserResponse(
             id=user.id,
@@ -109,16 +109,12 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user(
-    user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)
-):
+async def get_current_user(user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)):
     """Get current user information."""
     try:
         user = db.query(User).filter(User.id == user_id).first()
         if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-            )
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
         return UserResponse(
             id=user.id,
@@ -139,8 +135,17 @@ async def get_current_user(
 
 
 @router.post("/logout")
-async def logout(user_id: str = Depends(get_current_user_id)):
-    """Logout user (client should discard token)."""
+async def logout(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer(auto_error=False)),
+    db: Session = Depends(get_db),
+):
+    """Logout user — revokes JWT and clears cookie."""
+    from app.services.auth_service import AuthService
+
+    if credentials:
+        AuthService(db).revoke_token(credentials.credentials)
+
     response = JSONResponse(content={"message": "Successfully logged out"})
     response.delete_cookie(key="access_token")
     return response

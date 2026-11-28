@@ -110,7 +110,15 @@ class NotificationDispatcher:
             logger.error(f"Failed to create verification_completed notification: {e}")
         return False
 
-    async def notify_verification_failed(self, user_id: str, verification_id: str, service: str, reason: str) -> bool:
+    async def notify_verification_failed(
+        self,
+        user_id: str,
+        verification_id: str,
+        service: str,
+        reason: str,
+        refund_amount: float = None,
+        new_balance: float = None,
+    ) -> bool:
         """Notify when verification fails."""
         _reason_map = {
             "sms_timeout": "SMS not received in time",
@@ -124,12 +132,13 @@ class NotificationDispatcher:
             "database_error": "Service temporarily unavailable",
         }
         display_reason = _reason_map.get(reason, reason.replace("_", " ").capitalize() if reason else "Unknown error")
+        refund_str = f" ${refund_amount:.2f} refunded." if refund_amount else ""
         try:
             notification = self.notification_service.create_notification(
                 user_id=user_id,
                 notification_type="verification_failed",
                 title="Verification Failed",
-                message=f"{service} verification could not be completed: {display_reason}",
+                message=f"{service} verification failed: {display_reason}.{refund_str}",
             )
 
             self._broadcast_notification(user_id, notification)

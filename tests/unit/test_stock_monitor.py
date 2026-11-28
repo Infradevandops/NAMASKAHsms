@@ -55,7 +55,8 @@ async def test_build_stock_map_out_of_stock_null_price():
         mock_cache.get = AsyncMock(return_value=services)
         result = await build_stock_map()
 
-    assert result["whatsapp"]["available"] is False
+    # price=None means unknown availability (not confirmed unavailable)
+    assert result["whatsapp"]["available"] is None
 
 
 @pytest.mark.asyncio
@@ -245,20 +246,14 @@ async def test_stock_endpoint_returns_correct_shape():
     from main import app
 
     payload = {
-        "services": {
-            "whatsapp": {"available": True, "price": "2.63", "provider": "textverified"}
-        },
+        "services": {"whatsapp": {"available": True, "price": "2.63", "provider": "textverified"}},
         "total": 1,
         "available": 1,
         "updated_at": "2026-10-26T12:00:00+00:00",
     }
 
-    with patch(
-        "app.services.stock_monitor.get_stock_map", new=AsyncMock(return_value=payload)
-    ):
-        async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        ) as client:
+    with patch("app.services.stock_monitor.get_stock_map", new=AsyncMock(return_value=payload)):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.get("/api/services/stock")
 
     assert resp.status_code == 200
@@ -279,9 +274,7 @@ async def test_stock_endpoint_returns_empty_on_exception():
         "app.services.stock_monitor.get_stock_map",
         new=AsyncMock(side_effect=Exception("boom")),
     ):
-        async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        ) as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.get("/api/services/stock")
 
     assert resp.status_code == 200

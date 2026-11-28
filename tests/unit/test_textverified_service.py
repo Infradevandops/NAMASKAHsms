@@ -118,9 +118,7 @@ class TestBalanceOperations:
     @pytest.mark.asyncio
     async def test_get_balance_api_error(self, textverified_service):
         """Test balance retrieval when API fails."""
-        textverified_service.client.account.balance = Mock(
-            side_effect=Exception("API error")
-        )
+        textverified_service.client.account.balance = Mock(side_effect=Exception("API error"))
 
         result = await textverified_service.get_balance()
 
@@ -148,9 +146,7 @@ class TestServicesList:
     @pytest.mark.asyncio
     async def test_get_services_list_from_cache(self, textverified_service):
         """Test services list retrieval from cache."""
-        cached_services = [
-            {"id": "whatsapp", "name": "WhatsApp", "price": 2.50, "cost": 2.50}
-        ]
+        cached_services = [{"id": "whatsapp", "name": "WhatsApp", "price": 2.50, "cost": 2.50}]
 
         with patch("app.core.unified_cache.cache.get", return_value=cached_services):
             result = await textverified_service.get_services_list()
@@ -173,25 +169,17 @@ class TestNumberPurchasing:
     """Test number purchasing operations - CRITICAL for core product."""
 
     @pytest.mark.asyncio
-    async def test_purchase_number_success(
-        self, textverified_service, mock_verification
-    ):
+    async def test_purchase_number_success(self, textverified_service, mock_verification):
         """Test successful number purchase."""
-        textverified_service.client.verifications.create.return_value = (
-            mock_verification
-        )
+        textverified_service.client.verifications.create.return_value = mock_verification
 
-        with patch(
-            "app.services.textverified_service.PhoneValidator"
-        ) as mock_validator:
+        with patch("app.services.textverified_service.PhoneValidator") as mock_validator:
             mock_validator.return_value.validate_mobile.return_value = {
                 "is_mobile": True,
                 "is_voip": False,
             }
 
-            result = await textverified_service.purchase_number(
-                service="whatsapp", country="US"
-            )
+            result = await textverified_service.purchase_number(service="whatsapp", country="US")
 
         assert result["success"] is True
         assert result["verification_id"] == "ver123"
@@ -199,17 +187,11 @@ class TestNumberPurchasing:
         assert "cost" in result
 
     @pytest.mark.asyncio
-    async def test_purchase_number_with_area_code(
-        self, textverified_service, mock_verification
-    ):
+    async def test_purchase_number_with_area_code(self, textverified_service, mock_verification):
         """Test number purchase with specific area code."""
-        textverified_service.client.verifications.create.return_value = (
-            mock_verification
-        )
+        textverified_service.client.verifications.create.return_value = mock_verification
 
-        with patch(
-            "app.services.textverified_service.PhoneValidator"
-        ) as mock_validator:
+        with patch("app.services.textverified_service.PhoneValidator") as mock_validator:
             mock_validator.return_value.validate_mobile.return_value = {
                 "is_mobile": True,
                 "is_voip": False,
@@ -219,25 +201,17 @@ class TestNumberPurchasing:
                 "_build_area_code_preference",
                 return_value=["202"],
             ):
-                result = await textverified_service.purchase_number(
-                    service="whatsapp", country="US", area_code="202"
-                )
+                result = await textverified_service.purchase_number(service="whatsapp", country="US", area_code="202")
 
         assert result["success"] is True
         assert result["requested_area_code"] == "202"
 
     @pytest.mark.asyncio
-    async def test_purchase_number_voip_rejection(
-        self, textverified_service, mock_verification
-    ):
+    async def test_purchase_number_voip_rejection(self, textverified_service, mock_verification):
         """Test number purchase rejects VOIP numbers."""
-        textverified_service.client.verifications.create.return_value = (
-            mock_verification
-        )
+        textverified_service.client.verifications.create.return_value = mock_verification
 
-        with patch(
-            "app.services.textverified_service.PhoneValidator"
-        ) as mock_validator:
+        with patch("app.services.textverified_service.PhoneValidator") as mock_validator:
             # First attempt returns VOIP, second returns mobile
             mock_validator.return_value.validate_mobile.side_effect = [
                 {"is_mobile": False, "is_voip": True, "number_type": "voip"},
@@ -245,9 +219,7 @@ class TestNumberPurchasing:
             ]
 
             with patch.object(textverified_service, "_cancel_safe", return_value=True):
-                result = await textverified_service.purchase_number(
-                    service="whatsapp", country="US"
-                )
+                result = await textverified_service.purchase_number(service="whatsapp", country="US")
 
         assert result["success"] is True
         # Should have retried
@@ -256,13 +228,9 @@ class TestNumberPurchasing:
     @pytest.mark.asyncio
     async def test_purchase_number_api_error(self, textverified_service):
         """Test number purchase when API fails."""
-        textverified_service.client.verifications.create.side_effect = Exception(
-            "API error"
-        )
+        textverified_service.client.verifications.create.side_effect = Exception("API error")
 
-        result = await textverified_service.purchase_number(
-            service="whatsapp", country="US"
-        )
+        result = await textverified_service.purchase_number(service="whatsapp", country="US")
 
         assert result["success"] is False
         assert "error" in result
@@ -308,9 +276,7 @@ class TestSMSRetrieval:
         textverified_service.client.sms.list.return_value = [old_sms, new_sms]
 
         created_after = datetime.now(timezone.utc) - timedelta(minutes=5)
-        result = await textverified_service.get_sms(
-            "ver123", created_after=created_after
-        )
+        result = await textverified_service.get_sms("ver123", created_after=created_after)
 
         assert result["success"] is True
         assert result["code"] == "222222"  # Should get new SMS only
@@ -331,9 +297,7 @@ class TestSMSPolling:
     """Test SMS polling operations."""
 
     @pytest.mark.asyncio
-    async def test_poll_sms_standard_success(
-        self, textverified_service, mock_verification, mock_sms
-    ):
+    async def test_poll_sms_standard_success(self, textverified_service, mock_verification, mock_sms):
         """Test successful SMS polling."""
 
         def mock_incoming(*args, **kwargs):
@@ -341,17 +305,13 @@ class TestSMSPolling:
 
         textverified_service.client.sms.incoming = mock_incoming
 
-        result = await textverified_service.poll_sms_standard(
-            mock_verification, timeout_seconds=10.0
-        )
+        result = await textverified_service.poll_sms_standard(mock_verification, timeout_seconds=10.0)
 
         assert result["success"] is True
         assert result["code"] == "123456"
 
     @pytest.mark.asyncio
-    async def test_poll_sms_standard_timeout(
-        self, textverified_service, mock_verification
-    ):
+    async def test_poll_sms_standard_timeout(self, textverified_service, mock_verification):
         """Test SMS polling timeout."""
 
         def mock_incoming(*args, **kwargs):
@@ -359,9 +319,7 @@ class TestSMSPolling:
 
         textverified_service.client.sms.incoming = mock_incoming
 
-        result = await textverified_service.poll_sms_standard(
-            mock_verification, timeout_seconds=1.0
-        )
+        result = await textverified_service.poll_sms_standard(mock_verification, timeout_seconds=1.0)
 
         assert result["success"] is False
         assert result.get("timed_out") is True
@@ -383,9 +341,7 @@ class TestVerificationCancellation:
     @pytest.mark.asyncio
     async def test_cancel_verification_api_error(self, textverified_service):
         """Test verification cancellation when API fails."""
-        textverified_service.client.verifications.cancel.side_effect = Exception(
-            "API error"
-        )
+        textverified_service.client.verifications.cancel.side_effect = Exception("API error")
 
         result = await textverified_service.cancel_verification("ver123")
 
@@ -395,9 +351,7 @@ class TestVerificationCancellation:
     @pytest.mark.asyncio
     async def test_cancel_safe_no_exception(self, textverified_service):
         """Test _cancel_safe never raises exceptions."""
-        textverified_service.client.verifications.cancel.side_effect = Exception(
-            "API error"
-        )
+        textverified_service.client.verifications.cancel.side_effect = Exception("API error")
 
         # Should not raise exception
         result = await textverified_service._cancel_safe("ver123")
@@ -421,9 +375,7 @@ class TestVerificationReporting:
     @pytest.mark.asyncio
     async def test_report_verification_failure(self, textverified_service):
         """Test verification reporting when API fails."""
-        textverified_service.client.verifications.report.side_effect = Exception(
-            "API error"
-        )
+        textverified_service.client.verifications.report.side_effect = Exception("API error")
 
         result = await textverified_service.report_verification("ver123")
 
@@ -442,9 +394,7 @@ class TestAreaCodeHandling:
             {"area_code": "703", "state": "VA"},
         ]
 
-        with patch.object(
-            textverified_service, "get_area_codes_list", return_value=mock_codes
-        ):
+        with patch.object(textverified_service, "get_area_codes_list", return_value=mock_codes):
             result = await textverified_service._build_area_code_preference("202")
 
         assert result[0] == "202"  # Requested code first
@@ -477,6 +427,7 @@ class TestReservations:
         mock_sale.id = "sale456"
         mock_sale.total = 10.0
         mock_sale.reservations = [mock_reservation_stub]
+        mock_sale.back_order_reservations = []
 
         # SDK: must call reservations.details() to get full rental object
         mock_rental = Mock()
@@ -489,9 +440,7 @@ class TestReservations:
         textverified_service.client.reservations.details.return_value = mock_rental
 
         with patch("app.services.textverified_service.textverified"):
-            result = await textverified_service.create_reservation(
-                service="whatsapp", duration_hours=24.0
-            )
+            result = await textverified_service.create_reservation(service="whatsapp", duration_hours=24.0)
 
         assert result["id"] == "res123"
         assert result["phone_number"] == "+12025551234"
@@ -562,9 +511,7 @@ class TestEdgeCases:
     @pytest.mark.asyncio
     async def test_get_verification_details_error(self, textverified_service):
         """Test get_verification_details handles errors gracefully."""
-        textverified_service.client.verifications.details.side_effect = Exception(
-            "API error"
-        )
+        textverified_service.client.verifications.details.side_effect = Exception("API error")
 
         result = await textverified_service.get_verification_details("ver123")
 

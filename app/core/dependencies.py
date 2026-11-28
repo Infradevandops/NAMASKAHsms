@@ -33,9 +33,7 @@ def get_current_user_id(
         token = request.cookies["access_token"]
 
     if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated"
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
 
     try:
         from app.services.auth_service import AuthService
@@ -47,7 +45,32 @@ def get_current_user_id(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid authentication credentials",
             )
+
+        # Enforce idle session timeout
+        try:
+            import time
+
+            from app.core.cache import get_redis
+            from app.core.config import get_settings as _get_settings
+
+            _settings = _get_settings()
+            redis = get_redis()
+            idle_key = f"last_active:{user_id}"
+            last_active = redis.get(idle_key)
+            if last_active and (time.time() - float(last_active)) > _settings.session_timeout:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Session expired due to inactivity",
+                )
+            redis.setex(idle_key, _settings.session_timeout + 60, str(time.time()))
+        except HTTPException:
+            raise
+        except Exception:
+            pass  # Redis unavailable — allow request through
+
         return user_id
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Authentication error: {e}")
         raise HTTPException(
@@ -56,32 +79,22 @@ def get_current_user_id(
         )
 
 
-def get_current_user(
-    user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)
-) -> User:
+def get_current_user(user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)) -> User:
     """Get current user object."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user
 
 
-def get_admin_user_id(
-    user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)
-) -> str:
+def get_admin_user_id(user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)) -> str:
     """Verify user is admin and return user ID."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     if not user.is_admin:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     return user_id
 
@@ -115,15 +128,11 @@ def get_optional_user_id(
 def require_tier(required_tier: str):
     """Create a dependency that requires a specific tier."""
 
-    def tier_dependency(
-        user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)
-    ) -> str:
+    def tier_dependency(user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)) -> str:
         """Validate user tier and return user_id if authorized."""
         user = db.query(User).filter(User.id == user_id).first()
         if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-            )
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
         # Admins always pass any tier gate
         if getattr(user, "is_admin", False):
@@ -133,14 +142,8 @@ def require_tier(required_tier: str):
         user_tier = TierManager(db).get_user_tier(user_id)
 
         tier_hierarchy = ["freemium", "payg", "pro", "custom"]
-        required_level = (
-            tier_hierarchy.index(required_tier)
-            if required_tier in tier_hierarchy
-            else 0
-        )
-        user_level = (
-            tier_hierarchy.index(user_tier) if user_tier in tier_hierarchy else 0
-        )
+        required_level = tier_hierarchy.index(required_tier) if required_tier in tier_hierarchy else 0
+        user_level = tier_hierarchy.index(user_tier) if user_tier in tier_hierarchy else 0
 
         if user_level < required_level:
             raise HTTPException(
@@ -191,8 +194,7 @@ def require_feature(feature: str):
             if not tier_manager.check_feature_access(user_id, feature):
                 # Log unauthorized access attempt
                 logger.warning(
-                    f"TIER_ACCESS | status=DENIED | user={user_id} | feature={feature} | "
-                    f"reason=insufficient_tier"
+                    f"TIER_ACCESS | status=DENIED | user={user_id} | feature={feature} | " f"reason=insufficient_tier"
                 )
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -200,9 +202,7 @@ def require_feature(feature: str):
                 )
 
             # Log authorized access
-            logger.debug(
-                f"TIER_ACCESS | status=ALLOWED | user={user_id} | feature={feature}"
-            )
+            logger.debug(f"TIER_ACCESS | status=ALLOWED | user={user_id} | feature={feature}")
             return user_id
 
         except HTTPException:

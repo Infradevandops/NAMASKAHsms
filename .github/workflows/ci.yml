@@ -292,6 +292,37 @@ jobs:
           path: unit_test_output.txt
 
 
+  # Stage 3: Session Security Tests (BLOCKING — M-010)
+  session-security:
+    name: Session Security Tests
+    runs-on: ubuntu-22.04
+    needs: [secrets-scan]
+    # No continue-on-error: this job MUST pass to protect session integrity
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip wheel
+          pip install -r requirements.txt --prefer-binary
+          pip install -r requirements/requirements-test.txt --prefer-binary
+
+      - name: Run Session Security tests
+        env:
+          DATABASE_URL: sqlite:///:memory:
+          REDIS_URL: redis://localhost:6379/0
+          SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
+          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
+          ENVIRONMENT: testing
+          TESTING: '1'
+        run: |
+          pytest tests/unit/test_session_security.py -v --tb=short
+
   # Stage 3: Integration tests (blocking gate — E-005)
   integration-tests:
     name: Integration Tests

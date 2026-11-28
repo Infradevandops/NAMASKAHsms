@@ -539,17 +539,17 @@
 /* ==================== DARK MODE SUPPORT ==================== */
 
 [data-theme="dark"] .toast-notification {
-    background: var(--gray-800);
-    border-color: var(--gray-700);
-    color: var(--gray-100);
+    background: var(--gray-800, #1e293b);
+    border-color: var(--gray-700, #334155);
+    color: var(--gray-100, #f1f5f9);
 }
 
 [data-theme="dark"] .toast-title {
-    color: var(--gray-100);
+    color: var(--gray-100, #f1f5f9);
 }
 
 [data-theme="dark"] .toast-message {
-    color: var(--gray-300);
+    color: var(--gray-300, #cbd5e1);
 }
 
 [data-theme="dark"] .notification-dropdown {

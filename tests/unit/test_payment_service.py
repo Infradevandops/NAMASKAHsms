@@ -90,14 +90,10 @@ class TestPaymentInitialization:
         assert mock_db.commit.called
 
     @pytest.mark.asyncio
-    async def test_initialize_payment_with_idempotency(
-        self, payment_service, mock_db, mock_payment_log
-    ):
+    async def test_initialize_payment_with_idempotency(self, payment_service, mock_db, mock_payment_log):
         """Test idempotency - should return cached result."""
         mock_payment_log.state = "completed"
-        mock_db.query.return_value.filter.return_value.first.return_value = (
-            mock_payment_log
-        )
+        mock_db.query.return_value.filter.return_value.first.return_value = mock_payment_log
 
         result = await payment_service.initialize_payment(
             user_id="user123",
@@ -161,9 +157,7 @@ class TestPaymentVerification:
 class TestUserCredit:
     """Test user credit operations - CRITICAL for financial integrity."""
 
-    def test_credit_user_success(
-        self, payment_service, mock_db, mock_user, mock_payment_log
-    ):
+    def test_credit_user_success(self, payment_service, mock_db, mock_user, mock_payment_log):
         """Test successful user credit operation."""
         # Setup mocks
         mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.side_effect = [
@@ -171,28 +165,22 @@ class TestUserCredit:
             mock_user,
         ]
 
-        result = payment_service.credit_user(
-            user_id="user123", amount=50.0, reference="ref123"
-        )
+        result = payment_service.credit_user(user_id="user123", amount=50.0, reference="ref123")
 
         assert result is True
-        assert mock_user.credits == 60.0  # 10.0 + 50.0
+        assert mock_user.credits == 62.5  # 10.0 + 50.0 + 2.50 bulk bonus
         assert mock_payment_log.credited is True
         assert mock_payment_log.state == "completed"
         assert mock_db.commit.called
 
-    def test_credit_user_already_credited(
-        self, payment_service, mock_db, mock_payment_log
-    ):
+    def test_credit_user_already_credited(self, payment_service, mock_db, mock_payment_log):
         """Test idempotency - should not double-credit."""
         mock_payment_log.credited = True
         mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.return_value = (
             mock_payment_log
         )
 
-        result = payment_service.credit_user(
-            user_id="user123", amount=50.0, reference="ref123"
-        )
+        result = payment_service.credit_user(user_id="user123", amount=50.0, reference="ref123")
 
         assert result is True
         # Should not add to database again
@@ -200,18 +188,12 @@ class TestUserCredit:
 
     def test_credit_user_payment_not_found(self, payment_service, mock_db):
         """Test credit when payment log doesn't exist."""
-        mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.return_value = (
-            None
-        )
+        mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.return_value = None
 
         with pytest.raises(ValueError, match="Payment log .* not found"):
-            payment_service.credit_user(
-                user_id="user123", amount=50.0, reference="invalid_ref"
-            )
+            payment_service.credit_user(user_id="user123", amount=50.0, reference="invalid_ref")
 
-    def test_credit_user_user_not_found(
-        self, payment_service, mock_db, mock_payment_log
-    ):
+    def test_credit_user_user_not_found(self, payment_service, mock_db, mock_payment_log):
         """Test credit when user doesn't exist."""
         mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.side_effect = [
             mock_payment_log,
@@ -219,13 +201,9 @@ class TestUserCredit:
         ]
 
         with pytest.raises(ValueError, match="User .* not found"):
-            payment_service.credit_user(
-                user_id="invalid_user", amount=50.0, reference="ref123"
-            )
+            payment_service.credit_user(user_id="invalid_user", amount=50.0, reference="ref123")
 
-    def test_credit_user_database_error(
-        self, payment_service, mock_db, mock_user, mock_payment_log
-    ):
+    def test_credit_user_database_error(self, payment_service, mock_db, mock_user, mock_payment_log):
         """Test credit operation when database fails."""
         mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.side_effect = [
             mock_payment_log,
@@ -234,9 +212,7 @@ class TestUserCredit:
         mock_db.commit.side_effect = Exception("Database error")
 
         with pytest.raises(Exception, match="Database error"):
-            payment_service.credit_user(
-                user_id="user123", amount=50.0, reference="ref123"
-            )
+            payment_service.credit_user(user_id="user123", amount=50.0, reference="ref123")
 
         assert mock_db.rollback.called
 
@@ -281,9 +257,7 @@ class TestWebhookProcessing:
     """Test webhook processing with retry logic."""
 
     @pytest.mark.asyncio
-    async def test_process_webhook_with_retry_success(
-        self, payment_service, mock_db, mock_user, mock_payment_log
-    ):
+    async def test_process_webhook_with_retry_success(self, payment_service, mock_db, mock_user, mock_payment_log):
         """Test successful webhook processing on first attempt."""
         mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.side_effect = [
             mock_payment_log,
@@ -302,13 +276,9 @@ class TestWebhookProcessing:
         assert result is True
 
     @pytest.mark.asyncio
-    async def test_process_webhook_with_retry_failure(
-        self, payment_service, mock_db, mock_payment_log
-    ):
+    async def test_process_webhook_with_retry_failure(self, payment_service, mock_db, mock_payment_log):
         """Test webhook processing fails after max retries."""
-        mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.return_value = (
-            None
-        )
+        mock_db.query.return_value.filter.return_value.with_for_update.return_value.first.return_value = None
 
         with patch("app.core.cache.get_redis") as mock_redis:
             mock_lock = Mock()
@@ -403,9 +373,7 @@ class TestEdgeCases:
                     amount_usd=-50.0,
                 )
 
-    def test_credit_user_concurrent_requests(
-        self, payment_service, mock_db, mock_payment_log, mock_user
-    ):
+    def test_credit_user_concurrent_requests(self, payment_service, mock_db, mock_payment_log, mock_user):
         """Test concurrent credit requests (race condition)."""
         from sqlalchemy.exc import IntegrityError
 
@@ -416,9 +384,7 @@ class TestEdgeCases:
         mock_db.commit.side_effect = IntegrityError("", "", "")
 
         # Should handle gracefully and return True (idempotent)
-        result = payment_service.credit_user(
-            user_id="user123", amount=50.0, reference="ref123"
-        )
+        result = payment_service.credit_user(user_id="user123", amount=50.0, reference="ref123")
 
         assert result is True
         assert mock_db.rollback.called

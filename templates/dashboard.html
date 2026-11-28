@@ -331,23 +331,24 @@ endblock %}
                         : '#f59e0b';
                 const displayName = await resolveServiceName(activity.service_name);
 
+                const refundBadge = activity.refunded ? '<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;margin-left:4px;">refunded</span>' : '';
+                const rowHref = `/history?id=${encodeURIComponent(activity.id)}`;
                 html += `
-                <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
-                    <td style="padding: 12px;" data-label="Service">${escapeHtml(displayName)}</td>
-                    <td style="padding: 12px;" data-label="Number">${escapeHtml(activity.phone_number || '-')}</td>
-                    <td style="padding: 12px;" data-label="Time">${formatTime(activity.created_at)}</td>
-                    <td style="padding: 12px; color: ${statusColor};" data-label="Status">
-                        ${escapeHtml(activity.status || 'pending')}
-                        ${activity.status === 'failed' && (activity.cost === 0 || !activity.cost) ? '<span style="font-size:10px; background:#fef3c7; color:#92400e; padding:1px 5px; border-radius:4px; margin-left:4px;">refunded</span>' : ''}
+                <tr style="border-bottom:1px solid rgba(0,0,0,0.05);cursor:pointer;transition:background 0.15s;" onclick="window.location.href='${rowHref}'" onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background=''">
+                    <td style="padding:12px;" data-label="Service">${escapeHtml(displayName)}</td>
+                    <td style="padding:12px;" data-label="Number">${escapeHtml(activity.phone_number || '-')}</td>
+                    <td style="padding:12px;" data-label="Time">${formatTime(activity.created_at)}</td>
+                    <td style="padding:12px;color:${statusColor};" data-label="Status">
+                        ${escapeHtml(activity.status || 'pending')}${refundBadge}
                     </td>
                 </tr>
             `;
                 mobileHtml += `
-                <div class="mobile-card-item">
+                <div class="mobile-card-item" style="cursor:pointer;" onclick="window.location.href='${rowHref}'">
                     <div class="card-row"><span class="card-label">Service</span><span class="card-value">${escapeHtml(displayName)}</span></div>
                     <div class="card-row"><span class="card-label">Number</span><span class="card-value">${escapeHtml(activity.phone_number || '-')}</span></div>
                     <div class="card-row"><span class="card-label">Time</span><span class="card-value">${formatTime(activity.created_at)}</span></div>
-                    <div class="card-row"><span class="card-label">Status</span><span class="card-value" style="color:${statusColor}">${escapeHtml(activity.status || 'pending')}${activity.status === 'failed' && (activity.cost === 0 || !activity.cost) ? ' <span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;">refunded</span>' : ''}</span></div>
+                    <div class="card-row"><span class="card-label">Status</span><span class="card-value" style="color:${statusColor}">${escapeHtml(activity.status || 'pending')}${refundBadge}</span></div>
                 </div>
             `;
             }

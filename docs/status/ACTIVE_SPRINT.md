@@ -6,6 +6,26 @@
 
 ---
 
+## SPRINT M — Session Security Hardening
+**Branch**: `feature/session-security` → PR → `develop` → `main`
+**Gate**: `session-security` CI job is blocking (no `continue-on-error`). All M-* tests must pass before merge to `develop`.
+**Spec**: `docs/engineering/SESSION_SECURITY_SPEC.md`
+
+| ID | Priority | Issue | File | Status |
+|----|----------|-------|------|--------|
+| M-001 | P1 | Shorten access token from 24h → 15min | `app/core/config.py` | 📋 |
+| M-002 | P1 | Move refresh token to HttpOnly cookie (not response body) | `app/api/auth_routes.py` | 📋 |
+| M-003 | P1 | Make refresh token opaque (`secrets.token_urlsafe`) + wire `session_manager.create_session()` | `app/api/auth_routes.py`, `app/core/session_manager.py` | 📋 |
+| M-004 | P1 | Add `POST /api/auth/refresh` endpoint — reads HttpOnly cookie, issues new access token | `app/api/auth_routes.py` | 📋 |
+| M-005 | P1 | Fix logout-all: store timestamp in Redis, compare against `iat` (not block-all) | `app/services/auth_service.py` | 📋 |
+| M-006 | P1 | Fix `app/api/core/auth.py` logout — must call `revoke_token()`, not just delete cookie | `app/api/core/auth.py` | 📋 |
+| M-007 | P2 | Remove duplicate login in `app/api/core/auth.py` — consolidate to `auth_routes.py` | `app/api/core/auth.py` | 📋 |
+| M-008 | P2 | Enforce `session_timeout` (1h idle) via Redis — update `last_active:{user_id}` on each request | `app/core/dependencies.py` | 📋 |
+| M-009 | P1 | Write tests: `tests/unit/test_session_security.py` (token TTL, refresh cookie, logout-all fix, idle timeout) | `tests/unit/test_session_security.py` | 📋 |
+| M-010 | P1 | Add `session-security` CI job (blocking, no `continue-on-error`) running M-009 | `.github/workflows/ci.yml` | 📋 |
+
+---
+
 ## BLOCKER
 
 ### FK-001 — Purchase FK fix unverified
@@ -88,6 +108,7 @@ Expected: `Ledger Synced for <user_id>: -$X.XX` with no `ForeignKeyViolation`.
 | K | Verification fixes | 8/8 | ✅ |
 | I | Notification/WS hardening | 10/10 | ✅ |
 | L | Doc scan findings | 13/14 | 1 (L-014) |
+| M | Session security hardening | 0/10 | 10 |
 | Provider gaps | Routing/lifecycle | 0/6 | 6 |
 | Background workers | Non-critical errors | 2/4 | 2 (need server) |
 
@@ -97,6 +118,7 @@ Expected: `Ledger Synced for <user_id>: -$X.XX` with no `ForeignKeyViolation`.
 
 | Doc | What it covers |
 |-----|----------------|
+| `docs/engineering/SESSION_SECURITY_SPEC.md` | Sprint M full spec + branch strategy |
 | `docs/engineering/VRENUM_API_CONTRACT.md` | Public API contract |
 | `docs/engineering/development/VERIFICATION_TASKS.md` | Verification system ground truth |
 | `docs/features/TELEGRAM_ACCEPTANCE_CRITERIA.md` | Telegram E2E checklist (A-005) |

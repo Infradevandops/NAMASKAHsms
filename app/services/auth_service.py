@@ -66,15 +66,11 @@ class AuthService:
             traceback.print_exc()
             return None
 
-    def create_user_token(self, user: User, expires_hours: Optional[int] = None) -> str:
+    def create_user_token(self, user: User, expires_minutes: Optional[int] = None) -> str:
         """Create JWT token for user."""
         try:
-            hours = (
-                expires_hours
-                if expires_hours is not None
-                else settings.jwt_expiration_hours
-            )
-            expire = datetime.now(timezone.utc) + timedelta(hours=hours)
+            minutes = expires_minutes if expires_minutes is not None else settings.jwt_expiration_minutes
+            expire = datetime.now(timezone.utc) + timedelta(minutes=minutes)
             jti = str(uuid.uuid4())
             payload = {
                 "sub": user.id,
@@ -85,9 +81,7 @@ class AuthService:
                 "jti": jti,
             }
 
-            token = jwt.encode(
-                payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
-            )
+            token = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
             logger.debug("Token created", extra={"user_id": str(user.id)})
             return token
@@ -100,9 +94,7 @@ class AuthService:
     def verify_token(self, token: str) -> Optional[str]:
         """Verify JWT token and return user ID."""
         try:
-            payload = jwt.decode(
-                token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
-            )
+            payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
 
             # Check token blacklist (logout revocation)
             jti = payload.get("jti")
@@ -114,16 +106,15 @@ class AuthService:
                         return None
                     # Check user-level logout-all block
                     user_id_check = payload.get("sub") or payload.get("user_id")
-                    if user_id_check and redis.exists(f"logout_all:{user_id_check}"):
-                        iat = payload.get("iat", 0)
-                        block_set_at = redis.object(
-                            "idletime", f"logout_all:{user_id_check}"
-                        )
-                        # Simpler: just block all — user must re-login
-                        logger.debug(
-                            "User logout-all active", extra={"user_id": user_id_check}
-                        )
-                        return None
+                    if user_id_check:
+                        logout_at = redis.get(f"logout_all:{user_id_check}")
+                        if logout_at:
+                            iat = payload.get("iat", 0)
+                            if isinstance(iat, datetime):
+                                iat = iat.timestamp()
+                            if float(iat) <= float(logout_at):
+                                logger.debug("Token predates logout-all", extra={"user_id": user_id_check})
+                                return None
                 except Exception as e:
                     logger.warning(f"Blacklist check failed (allowing token): {e}")
 
@@ -160,17 +151,26 @@ class AuthService:
             exp = payload.get("exp")
             if not jti:
                 return False
-            ttl = (
-                max(int(exp - datetime.now(timezone.utc).timestamp()), 1)
-                if exp
-                else 86400
-            )
+            ttl = max(int(exp - datetime.now(timezone.utc).timestamp()), 1) if exp else 86400
             redis = _get_redis()
             redis.setex(f"blacklist:jti:{jti}", ttl, "1")
             logger.info("Token revoked", extra={"jti": jti})
             return True
         except Exception as e:
             logger.error(f"Token revocation failed: {e}")
+            return False
+
+    def logout_all_sessions(self, user_id: str) -> bool:
+        """Invalidate all tokens for a user by storing a logout timestamp in Redis.
+        Any token with iat <= this timestamp will be rejected by verify_token."""
+        try:
+            redis = _get_redis()
+            timestamp = str(datetime.now(timezone.utc).timestamp())
+            redis.setex(f"logout_all:{user_id}", 86400 * 30, timestamp)
+            logger.info("Logout-all issued", extra={"user_id": user_id})
+            return True
+        except Exception as e:
+            logger.error(f"Logout-all failed: {e}")
             return False
 
     def create_user(self, email: str, password: str, **kwargs) -> User:
@@ -215,9 +215,7 @@ class AuthService:
             logger.error("Password update failed", extra={"error": str(e)})
             return False
 
-    def register_user(
-        self, email: str, password: str, referral_code: Optional[str] = None
-    ) -> User:
+    def register_user(self, email: str, password: str, referral_code: Optional[str] = None) -> User:
         """Register a new user. Alias for create_user with referral support."""
         from app.core.exceptions import ValidationError
 
@@ -230,9 +228,7 @@ class AuthService:
         free_verifications = 1.0
 
         if referral_code:
-            referrer = (
-                self.db.query(User).filter(User.referral_code == referral_code).first()
-            )
+            referrer = self.db.query(User).filter(User.referral_code == referral_code).first()
             if referrer:
                 referred_by = referrer.id
                 free_verifications = 2.0
@@ -276,11 +272,7 @@ class AuthService:
 
     def deactivate_api_key(self, key_id: str, user_id: str) -> bool:
         """Deactivate an API key."""
-        key_obj = (
-            self.db.query(APIKey)
-            .filter(APIKey.id == key_id, APIKey.user_id == user_id)
-            .first()
-        )
+        key_obj = self.db.query(APIKey).filter(APIKey.id == key_id, APIKey.user_id == user_id).first()
         if not key_obj:
             return False
         key_obj.is_active = False
@@ -289,11 +281,7 @@ class AuthService:
 
     def get_user_api_keys(self, user_id: str) -> list:
         """Get all active API keys for a user."""
-        return (
-            self.db.query(APIKey)
-            .filter(APIKey.user_id == user_id, APIKey.is_active == True)
-            .all()
-        )
+        return self.db.query(APIKey).filter(APIKey.user_id == user_id, APIKey.is_active == True).all()
 
     def reset_password_request(self, email: str) -> Optional[str]:
         """Generate a password reset token."""
@@ -311,9 +299,7 @@ class AuthService:
         user = self.db.query(User).filter(User.reset_token == token).first()
         if not user:
             return False
-        if user.reset_token_expires and user.reset_token_expires < datetime.now(
-            timezone.utc
-        ).replace(tzinfo=None):
+        if user.reset_token_expires and user.reset_token_expires < datetime.now(timezone.utc).replace(tzinfo=None):
             return False
         user.password_hash = get_password_hash(new_password)
         user.reset_token = None

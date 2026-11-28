@@ -25,11 +25,20 @@ class Settings(BaseSettings):
     secret_key: str = ""
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
-    jwt_expiration_hours: int = 24
+    jwt_expiration_minutes: int = 15
+
+    @property
+    def jwt_expiration_hours(self) -> int:
+        """Backward-compat — callers that read hours still work."""
+        return max(1, self.jwt_expiration_minutes // 60)
 
     @property
     def jwt_expiry_hours(self) -> int:
         return self.jwt_expiration_hours
+
+    @property
+    def jwt_expiry_seconds(self) -> int:
+        return self.jwt_expiration_minutes * 60
 
     # Database settings - prioritize DATABASE_URL env var
     database_url: str = ""
