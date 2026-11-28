@@ -1,7 +1,8 @@
-# FRONTEND ACTIVE TASKS
+# [ARCHIVED] FRONTEND ACTIVE TASKS
 **Updated**: October 26, 2026
 **Owner**: Frontend
 **Status**: ✅ All 10 tasks complete
+**Archived**: November 28, 2026 — Session complete, work integrated into main sprint
 
 ---
 

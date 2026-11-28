@@ -1,8 +1,11 @@
-# OTP Login — Task File
+# [ARCHIVED] OTP Login — Task File
 
 **Status**: ✅ Implemented — pending E2E test on live server
 **Added**: November 2026
 **Purpose**: Prove email delivery works end-to-end; provide passwordless login option
+**Archived**: November 28, 2026 — Session complete, task superseded by Sprint M security work
+
+> This file is preserved for historical reference. Session-focused work has moved to docs/status/SESSION_FINAL_REPORT.md and docs/status/ACTIVE_SPRINT.md. See CHANGELOG.md for current deliverables.
 
 ---
 

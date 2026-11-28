@@ -3,6 +3,7 @@
 **Updated**: November 10, 2026 — synced to HEAD `a7188224`
 **Authority**: Single source of truth. All other task files defer here.
 **Status key**: 📋 Not started | ✅ Done | ⚠️ Blocked (manual/external)
+**Archived**: November 28, 2026 — Session complete, work integrated into ACTIVE_SPRINT.md and CHANGELOG.md
 
 ---
 
