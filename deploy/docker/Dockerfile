@@ -56,5 +56,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 
 EXPOSE 8000
 
-# Start script
-CMD ["sh", "-c", "alembic upgrade head && gunicorn main:app -w ${WORKERS:-2} -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:${PORT:-8000} --timeout 120 --access-logfile - --error-logfile -"]
+# Start script - source .env if it exists, then start app
+CMD ["sh", "-c", "[ -f .env ] && export $(cat .env | grep -v '^#' | xargs) || true; alembic upgrade head && gunicorn main:app -w ${WORKERS:-2} -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:${PORT:-8000} --timeout 120 --access-logfile - --error-logfile -"]
