@@ -29,7 +29,9 @@ REGISTER_DATA=$(cat <<EOF
 {
   "email": "$EMAIL",
   "password": "$PASSWORD",
-  "phone": "$PHONE"
+  "phone": "$PHONE",
+  "terms_accepted": true,
+  "privacy_accepted": true
 }
 EOF
 )
