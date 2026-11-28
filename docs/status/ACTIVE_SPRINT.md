@@ -1,8 +1,17 @@
 # ACTIVE SPRINT — VRENUM SMS
 
-**Updated**: November 25, 2026
-**HEAD**: `8a6b7234`
+**Updated**: November 28, 2026
+**HEAD**: `870dead9` (Phase 1 complete: L-014 + PR-001/PR-002)
 **Authority**: Single actionable task list. `MASTER_TASKS.md` is historical record.
+
+---
+
+## 🔴 P0 BLOCKER — FK-001
+
+**Status**: Purchase FK fix deployed but NOT verified with real purchase
+- **Action**: Make test purchase on www.vrenum.app/verify
+- **Check**: Logs show "Ledger Synced" with no ForeignKeyViolation
+- **Blocking**: Any further deployment
 
 ---
 
@@ -10,6 +19,7 @@
 **Branch**: `feature/session-security` → PR → `develop` → `main`
 **Gate**: `session-security` CI job is blocking (no `continue-on-error`). All M-* tests must pass before merge to `develop`.
 **Spec**: `docs/engineering/SESSION_SECURITY_SPEC.md`
+**Status**: Ready to execute (Phase 3)
 
 | ID | Priority | Issue | File | Status |
 |----|----------|-------|------|--------|
@@ -26,24 +36,17 @@
 
 ---
 
-## BLOCKER
+## ✅ COMPLETED THIS SESSION (Phase 1)
 
-### FK-001 — Purchase FK fix unverified
-Fix deployed (`f791daf0`) — no successful purchase confirmed since.
-```bash
-docker compose logs app -f 2>&1 | grep -E "ForeignKey|Ledger Synced|balance_service"
-```
-Expected: `Ledger Synced for <user_id>: -$X.XX` with no `ForeignKeyViolation`.
+| ID | What | Status |
+|----|------|--------|
+| **L-014** | Unit test hardening — 18 test failures fixed | ✅ Commit: `870dead9` |
+| **PR-001** | TV gate checks after provider selection (intl fix) | ✅ Commit: `370784a6` |
+| **PR-002** | US shortcut checks adapter enabled | ✅ Commit: `370784a6` |
 
 ---
 
-## OPEN — CODE
-
-| ID | Priority | Issue | File |
-|----|----------|-------|------|
-| L-014 | P2 | Unit-tests `continue-on-error: true` — pre-existing failures need triage, then harden gate | `.github/workflows/ci.yml` |
-| PR-001 | P1 | TV availability gate runs before provider router — blocks non-TV providers for countries TV doesn't cover | `purchase_endpoints.py`, `provider_router.py` |
-| PR-002 | P1 | US healthy-shortcut doesn't check adapter enabled or capability | `provider_router.py` |
+## OPEN — CODE (Follow-up)
 | PR-003 | P2 | Voice page: legacy JSON purchase, fixed 300s timer, HTTP polling — not on SSE/WS lifecycle | `voice_verify_modern.html`, `purchase_endpoints.py` |
 | PR-004 | P2 | `sms_and_voice` accepted and priced but combined lifecycle undefined | `purchase_endpoints.py`, `sms_polling_service.py` |
 | PR-005 | P2 | WebSocket manager in-process memory — multi-worker deployments lose pushes | `app/websocket/manager.py` |
