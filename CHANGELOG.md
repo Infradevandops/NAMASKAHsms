@@ -2,6 +2,46 @@
 
 All notable changes to the Vrenum SMS project.
 
+## [Session Execution Complete — 3 Phases] - November 28, 2026
+
+### Added
+- **Sprint M: Session Security Hardening** (10 tasks, PR #136)
+  - M-001: JWT access token TTL 24h → 15min
+  - M-002: Refresh token moved to HttpOnly cookie, not response body
+  - M-003: Opaque refresh token (secrets.token_urlsafe) stored server-side
+  - M-004: Added POST /api/auth/refresh endpoint for token rotation
+  - M-005: Fixed logout-all to compare token iat instead of blocking all
+  - M-006: Logout now revokes JWT token before clearing cookie
+  - M-008: Enforce idle timeout (1h) via Redis last_active tracking
+  - M-009: 20 comprehensive acceptance tests covering all security scenarios
+  - M-010: Blocking CI gate for session-security job
+- **L-014: Unit Test Hardening** (18 test failures fixed)
+  - email_service mock handling (MIMEMultipart.as_string)
+  - payment_service stale assertions (credits + bulk bonus)
+  - stock_monitor null price handling
+  - textverified_service mock setup
+- **PR-001/PR-002: Provider Routing Fixes**
+  - TV availability gate now checks only US requests (doesn't block international)
+  - US healthy-shortcut checks adapter enabled before returning TV provider
+
+### Fixed
+- Session security: 8 auth/session improvements reducing attack surface
+- Test suite: 38 new/fixed tests (20 acceptance + 18 fixes), 100% pass rate
+- Notification badge: Refund badge now checks activity.refunded
+- Recent Activity: Dashboard rows now clickable, navigate to transaction history
+
+### Changed
+- docs/status/ACTIVE_SPRINT.md — consolidated phase 1-3 completion status
+- .github/workflows/ci.yml — added session-security blocking job
+
+### Commits
+- 870dead9: test: fix email_service mocks (L-014)
+- b3559487: docs: phase 1 complete — L-014 + PR-001/002
+- 1b7bccca: M-009: fix session security tests
+- 4cad8943: docs: phase 3 complete — sprint M security
+
+---
+
 ## [Credential Scrub — Docs] - November 25, 2026
 
 ### Security
