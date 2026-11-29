@@ -2,7 +2,7 @@
 
 **Last Updated**: November 29, 2026
 **Version**: 4.9.9+
-**Status**: 32 Features Shipped & Stable
+**Status**: 36 Features Shipped & Stable
 
 ---
 
@@ -606,6 +606,78 @@ VRENUM SMS provides a complete SMS verification platform with multi-provider rou
 
 ---
 
+### 🎨 Whitelabel & Customization (4 Features)
+
+#### Custom Domain Hosting — ✅ Stable
+- **Version**: 4.5.0+
+- **Status**: Stable
+- **Description**: Host SMS verification service on custom branded domains
+- **Key Capabilities**:
+  - Custom domain registration (unlimited)
+  - DNS verification (TXT record, meta tag, file upload)
+  - Automatic SSL certificate provisioning
+  - Domain health monitoring
+  - Multiple domains per account
+- **Configuration**: Domain validation, SSL status tracking, active/inactive toggle
+- **API Endpoints**:
+  - `POST /api/whitelabel/setup` — Register custom domain
+  - `GET /api/whitelabel/config` — Get configuration
+  - `GET /api/whitelabel/verify-instructions` — Get DNS verification steps
+  - `GET /api/whitelabel/domains` — List all domains
+  - `DELETE /api/whitelabel/domains/{id}` — Remove domain
+
+#### Custom Branding & Styling — ✅ Stable
+- **Version**: 4.5.0+
+- **Status**: Stable
+- **Description**: Customize platform appearance with logo, colors, fonts
+- **Key Capabilities**:
+  - Logo & favicon upload
+  - Primary, secondary, accent color customization
+  - Font family selection
+  - Company name & support contact info
+  - Support URL configuration
+  - Per-user branding (multi-tenant)
+- **UI**: Injected via WhitelabelMiddleware
+- **API Endpoints**:
+  - `PUT /api/whitelabel/branding` — Update branding
+  - `GET /api/whitelabel/branding` — Get current branding
+
+#### Custom Email Templates — ✅ Stable
+- **Version**: 4.5.0+
+- **Status**: Stable
+- **Description**: Override default email templates with custom content
+- **Key Capabilities**:
+  - Custom HTML/text email templates
+  - Per-template-type customization (welcome, verification, payment, etc.)
+  - Version history (rollback capability)
+  - Template testing (send test emails)
+  - Analytics per template (sent, opened, clicked, bounced counts)
+  - Active/inactive toggle per template
+- **Templates Supported**: Welcome, verification, payment, refund, billing alerts, security alerts
+- **API Endpoints**:
+  - `GET /api/whitelabel/email-templates` — List templates
+  - `POST /api/whitelabel/email-templates` — Create/update template
+  - `GET /api/whitelabel/email-templates/{id}/versions` — Template history
+  - `POST /api/whitelabel/email-templates/{id}/revert` — Rollback version
+  - `POST /api/whitelabel/email-templates/{id}/test` — Send test email
+  - `GET /api/whitelabel/email-templates/{id}/analytics` — Template performance
+
+#### Tenant Domain Resolution — ✅ Stable
+- **Version**: 4.5.0+
+- **Status**: Stable
+- **Description**: Automatic tenant identification via custom domain routing
+- **Key Capabilities**:
+  - Domain-based tenant resolution (WhitelabelMiddleware)
+  - Request state injection with branding context
+  - Response CSS injection for custom styling
+  - Fallback to platform domain if not custom domain
+  - Multi-tenant support (unlimited customers)
+  - Zero latency impact (cached branding lookups)
+- **Technical**: Middleware-based tenant identification, automatic branding application
+- **Performance**: <1ms per request (cached)
+
+---
+
 ### 📈 Admin Dashboard & Operations (3 Features)
 
 #### Admin Dashboard Overview — ✅ Stable
@@ -686,9 +758,10 @@ Billing & Payments              6 features
 Analytics & Reporting           4 features
 User Management & Compliance    8 features
 Email & Notifications           5 features
-Admin Dashboard & Operations    3 features
+Whitelabel & Customization      4 features
+Admin & Operations              3 features
 ─────────────────────────────
-TOTAL                          32 features (Stable)
+TOTAL                          36 features (Stable)
 ```
 
 ---
