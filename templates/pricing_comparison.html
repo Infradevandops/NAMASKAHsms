@@ -2,111 +2,171 @@
 {% block title %}SMS Verification Pricing Comparison 2026 | Vrenum vs Competitors{% endblock %}
 {% block meta_description %}Honest SMS verification pricing comparison. Vrenum vs SMS-Activate vs TextVerified vs Receive-SMS-Online. See who offers the best value.{% endblock %}
 
-{% block content %}
-<main class="container mx-auto px-4 py-12 max-w-4xl">
-  <h1 class="text-3xl font-bold mb-4">SMS Verification Pricing Comparison 2026</h1>
-  <p class="text-gray-600 mb-10">An honest comparison of the top SMS verification services. We compared price, country coverage, refund policy, API access, and success rates.</p>
+{% block head_extra %}
+{{ super() }}
+<style>
+  .pc-hero  { text-align:center; margin-bottom:48px; }
+  .pc-badge { display:inline-flex; align-items:center; gap:8px; padding:8px 16px; background:rgba(254,60,114,.1); border-radius:20px; color:#FE3C72; font-size:13px; font-weight:600; margin-bottom:20px; }
+  .pc-table-wrap { overflow-x:auto; margin-bottom:48px; border-radius:16px; border:1px solid #e5e7eb; }
+  .pc-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .pc-table thead th { padding:16px; font-weight:700; text-align:center; background:#f9fafb; color:#21262D; border-bottom:2px solid #e5e7eb; white-space:nowrap; }
+  .pc-table thead th:first-child { text-align:left; }
+  .pc-table thead th.hl { background:rgba(254,60,114,.06); color:#FE3C72; }
+  .pc-table tbody td { padding:14px 16px; border-bottom:1px solid #f0f0f0; color:#4b5563; text-align:center; }
+  .pc-table tbody td:first-child { text-align:left; font-weight:600; color:#21262D; }
+  .pc-table tbody td.hl { background:rgba(254,60,114,.03); font-weight:600; color:#21262D; }
+  .pc-table tbody tr:last-child td { border-bottom:none; }
+  .pc-card  { border:1px solid #e5e7eb; border-radius:14px; padding:20px 24px; margin-bottom:12px; background:#fff; }
+  .pc-card h3 { font-size:15px; font-weight:700; color:#21262D; margin:0 0 8px; }
+  .pc-card p  { font-size:14px; color:#6b7280; margin:0; line-height:1.7; }
+  .pc-card.win { border-color:#FE3C72; background:rgba(254,60,114,.03); }
+  .pc-cta   { background:linear-gradient(135deg,#FE3C72,#ff6b9d); border-radius:20px; padding:48px 32px; text-align:center; margin-top:48px; }
 
-  <!-- Main comparison table -->
-  <h2 class="text-2xl font-semibold mb-4">Full Comparison</h2>
-  <div class="overflow-x-auto mb-10">
-    <table class="w-full border-collapse text-sm">
-      <thead class="bg-gray-100">
+  [data-theme="dark"] .pc-table thead th { background:#0f172a !important; color:#f1f5f9 !important; border-color:#334155 !important; }
+  [data-theme="dark"] .pc-table thead th.hl { background:rgba(254,60,114,.15) !important; }
+  [data-theme="dark"] .pc-table tbody td { color:#cbd5e1 !important; border-color:#1e293b !important; }
+  [data-theme="dark"] .pc-table tbody td:first-child { color:#f1f5f9 !important; }
+  [data-theme="dark"] .pc-table tbody td.hl { background:rgba(254,60,114,.08) !important; color:#f1f5f9 !important; }
+  [data-theme="dark"] .pc-table-wrap { border-color:#334155 !important; }
+  [data-theme="dark"] .pc-card { background:#1e293b !important; border-color:#334155 !important; }
+  [data-theme="dark"] .pc-card.win { border-color:#FE3C72 !important; background:rgba(254,60,114,.08) !important; }
+  [data-theme="dark"] .pc-card h3 { color:#f1f5f9 !important; }
+  [data-theme="dark"] .pc-card p  { color:#cbd5e1 !important; }
+  [data-theme="dark"] h1,[data-theme="dark"] h2 { color:#f1f5f9 !important; }
+  [data-theme="dark"] p { color:#cbd5e1 !important; }
+
+  @media(max-width:640px){
+    .pc-table { font-size:12px; }
+    .pc-table thead th, .pc-table tbody td { padding:10px 10px; }
+    .pc-cta { padding:32px 20px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;margin:0 auto;">
+
+  <!-- Hero -->
+  <div class="pc-hero">
+    <div class="pc-badge">📊 Updated November 2026</div>
+    <h1 style="font-size:clamp(26px,5vw,38px);font-weight:800;color:#21262D;margin:0 0 16px;">SMS Verification Pricing Comparison</h1>
+    <p style="font-size:17px;color:#6b7280;max-width:600px;margin:0 auto;line-height:1.6;">An honest look at the top SMS verification services — price, refunds, real numbers, API access, and success rates.</p>
+  </div>
+
+  <!-- Table -->
+  <h2 style="font-size:20px;font-weight:700;color:#21262D;margin:0 0 16px;">Feature Comparison</h2>
+  <div class="pc-table-wrap">
+    <table class="pc-table">
+      <thead>
         <tr>
-          <th class="border px-4 py-3 text-left">Feature</th>
-          <th class="border px-4 py-3 text-center bg-pink-50">Vrenum</th>
-          <th class="border px-4 py-3 text-center">SMS-Activate</th>
-          <th class="border px-4 py-3 text-center">TextVerified</th>
-          <th class="border px-4 py-3 text-center">Receive-SMS-Online</th>
+          <th>Feature</th>
+          <th class="hl">Vrenum</th>
+          <th>SMS-Activate</th>
+          <th>TextVerified</th>
+          <th>Receive-SMS-Online</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="border px-4 py-2 font-medium">Price per SMS</td>
-          <td class="border px-4 py-2 text-center bg-pink-50 font-semibold">From $2.63</td>
-          <td class="border px-4 py-2 text-center">From $0.50</td>
-          <td class="border px-4 py-2 text-center">From $2.00</td>
-          <td class="border px-4 py-2 text-center">Free</td>
+          <td>Price per SMS</td>
+          <td class="hl">From $2.63</td>
+          <td>From $0.50</td>
+          <td>From $2.00</td>
+          <td>Free</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">Countries</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">USA</td>
-          <td class="border px-4 py-2 text-center">180+</td>
-          <td class="border px-4 py-2 text-center">USA only</td>
-          <td class="border px-4 py-2 text-center">20+</td>
+          <td>Countries</td>
+          <td class="hl">USA</td>
+          <td>180+</td>
+          <td>USA only</td>
+          <td>20+</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">Services Supported</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">1,807+</td>
-          <td class="border px-4 py-2 text-center">500+</td>
-          <td class="border px-4 py-2 text-center">200+</td>
-          <td class="border px-4 py-2 text-center">50+</td>
+          <td>Services Supported</td>
+          <td class="hl">1,807+</td>
+          <td>500+</td>
+          <td>200+</td>
+          <td>50+</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">Automatic Refund</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">⚠️ Manual</td>
-          <td class="border px-4 py-2 text-center">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">❌ No</td>
+          <td>Automatic Refund</td>
+          <td class="hl">✅ Yes</td>
+          <td>⚠️ Manual</td>
+          <td>✅ Yes</td>
+          <td>❌ No</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">Real Mobile Numbers</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">⚠️ Mixed</td>
-          <td class="border px-4 py-2 text-center">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">❌ Shared</td>
+          <td>Real Mobile Numbers</td>
+          <td class="hl">✅ Yes</td>
+          <td>⚠️ Mixed</td>
+          <td>✅ Yes</td>
+          <td>❌ Shared</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">API Access</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">✅ Pro plan</td>
-          <td class="border px-4 py-2 text-center">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">❌ No</td>
+          <td>API Access</td>
+          <td class="hl">✅ Pro plan</td>
+          <td>✅ Yes</td>
+          <td>✅ Yes</td>
+          <td>❌ No</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">Private Numbers</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">✅ Yes</td>
-          <td class="border px-4 py-2 text-center">❌ Public</td>
+          <td>Private Numbers</td>
+          <td class="hl">✅ Yes</td>
+          <td>✅ Yes</td>
+          <td>✅ Yes</td>
+          <td>❌ Public</td>
         </tr>
         <tr>
-          <td class="border px-4 py-2 font-medium">Success Rate</td>
-          <td class="border px-4 py-2 text-center bg-pink-50">95%+</td>
-          <td class="border px-4 py-2 text-center">~85%</td>
-          <td class="border px-4 py-2 text-center">~90%</td>
-          <td class="border px-4 py-2 text-center">~40%</td>
+          <td>Success Rate</td>
+          <td class="hl">95%+</td>
+          <td>~85%</td>
+          <td>~90%</td>
+          <td>~40%</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <h2 class="text-2xl font-semibold mb-4">Why Vrenum Wins</h2>
-  <ul class="list-disc pl-6 space-y-2 mb-8">
-    <li><strong>Automatic refunds</strong> - SMS-Activate requires manual requests. Vrenum refunds instantly.</li>
-    <li><strong>Private numbers</strong> - Receive-SMS-Online uses shared public numbers (anyone can see your code). Vrenum numbers are private.</li>
-    <li><strong>1,807+ services</strong> - The widest service coverage of any platform.</li>
-  </ul>
-
-  <h2 class="text-2xl font-semibold mb-4">When to Choose Each Service</h2>
-  <div class="space-y-3 mb-8">
-    <div class="border rounded-lg p-4">
-      <p><strong>Choose Vrenum</strong> if you need reliability, automatic refunds, real mobile US numbers, or API access.</p>
-    </div>
-    <div class="border rounded-lg p-4">
-      <p><strong>Choose SMS-Activate</strong> if you need international numbers or the absolute lowest price and don't mind manual refunds.</p>
-    </div>
-    <div class="border rounded-lg p-4">
-      <p><strong>Choose TextVerified</strong> if you only need USA numbers and want a simple interface.</p>
-    </div>
-    <div class="border rounded-lg p-4">
-      <p><strong>Avoid Receive-SMS-Online</strong> for anything sensitive - numbers are public and shared.</p>
-    </div>
+  <!-- Why Vrenum wins -->
+  <h2 style="font-size:20px;font-weight:700;color:#21262D;margin:0 0 16px;">Why Vrenum Wins</h2>
+  <div class="pc-card win" style="margin-bottom:12px;">
+    <h3>💰 Automatic Refunds</h3>
+    <p>SMS-Activate requires a manual support request. Vrenum refunds credits automatically the moment a timeout is detected — no ticket, no wait.</p>
+  </div>
+  <div class="pc-card win" style="margin-bottom:12px;">
+    <h3>🔒 Private Numbers Only</h3>
+    <p>Receive-SMS-Online uses shared public numbers — anyone on the internet can see your verification code. Vrenum numbers are private and single-use.</p>
+  </div>
+  <div class="pc-card win" style="margin-bottom:32px;">
+    <h3>📱 1,807+ Services</h3>
+    <p>The widest service coverage of any platform. If the platform sends SMS, Vrenum supports it.</p>
   </div>
 
-  <div class="bg-pink-50 border border-pink-200 rounded-xl p-6 text-center">
-    <p class="text-lg font-semibold mb-2">Try Vrenum - Automatic refund if SMS not received</p>
-    <a href="/register" class="inline-block bg-pink-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-pink-700">Get Started Free →</a>
+  <!-- When to choose each -->
+  <h2 style="font-size:20px;font-weight:700;color:#21262D;margin:0 0 16px;">When to Choose Each Service</h2>
+  <div class="pc-card">
+    <h3 style="color:#FE3C72;">Choose Vrenum</h3>
+    <p>You need reliability, automatic refunds, real US mobile numbers, 1,807+ service support, or API access.</p>
   </div>
-</main>
+  <div class="pc-card">
+    <h3>Choose SMS-Activate</h3>
+    <p>You need international numbers or the absolute lowest price and don't mind manual refunds.</p>
+  </div>
+  <div class="pc-card">
+    <h3>Choose TextVerified</h3>
+    <p>You only need USA numbers and want a simple, no-subscription interface.</p>
+  </div>
+  <div class="pc-card">
+    <h3 style="color:#ef4444;">Avoid Receive-SMS-Online</h3>
+    <p>Numbers are public and shared — anyone can see your code. Never use for anything sensitive.</p>
+  </div>
+
+  <!-- CTA -->
+  <div class="pc-cta">
+    <h2 style="font-size:26px;font-weight:800;color:#fff;margin:0 0 12px;">Try Vrenum Free</h2>
+    <p style="color:rgba(255,255,255,.85);margin:0 0 28px;font-size:16px;">Automatic refund if no SMS received. No credit card required.</p>
+    <a href="/auth/register" style="display:inline-block;background:#fff;color:#FE3C72;padding:14px 36px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;">Get Started Free →</a>
+  </div>
+
+</div>
 {% endblock %}

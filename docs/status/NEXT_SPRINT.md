@@ -66,9 +66,41 @@ The November session delivered comprehensive security hardening (10 tasks), test
 
 ---
 
-### Pillar 3: Feature Completion & Technical Debt (2–3 weeks)
+### Pillar 3: Social Media Account Monetization (Primary Feature - 3–4 weeks)
+
+**Primary**: Launch US phone numbers for content creators to set up US-based accounts
+
+| Task | Scope | Priority | Effort | Notes |
+|------|-------|----------|--------|-------|
+| **Homepage Section** | Add "US Phone Numbers for Content Creators" section | 🔴 High | 1–2 days | ✅ COMPLETED - Shows value prop for creators |
+| **Platform Targeting** | Update service listings to highlight creator platforms | 🔴 High | 1–2 days | TikTok Shop, YouTube, Twitch, PayPal, etc. |
+| **Creator Dashboard** | Build creator-specific dashboard with US account setup guide | 🟡 Medium | 3–4 days | Show what platforms require US numbers |
+| **Verification Flow** | Optimize for instant US number assignment | 🟡 Medium | 2–3 days | Speed up for creators doing bulk verifications |
+| **API Documentation** | Update API docs to highlight creator use case | 🟡 Medium | 1 day | Show how to programmatically get US numbers |
+| **Testing** | E2E testing for creator workflows | 🟡 Medium | 2–3 days | Test multi-account setup, country detection |
+| **Marketing Copy** | Update all CTAs to target creators | 🟡 Medium | 1 day | "Get US Numbers" instead of just "Verify" |
+
+**Deliverables**:
+- ✅ Homepage section showing US phone numbers for creators
+- Creator-focused dashboard page
+- Optimized verification flow for high volume
+- Updated API documentation
+- Full test coverage for creator workflows
+- Marketing materials highlighting creator benefits
+
+**Success Criteria**:
+- Homepage displays creator value proposition
+- 50+ creator signups in first month
+- Average time-to-first-verification < 2 minutes
+- Zero failed creator verifications due to system issues
+- 90%+ creator satisfaction score
+
+---
+
+### Pillar 4: Feature Completion & Technical Debt (2–3 weeks - Deferred)
 
 **Primary**: Complete VERIFY_FLOW_REDESIGN, address code quality, improve observability
+**Note**: Defer to Sprint +1 (Jan 2027) to prioritize monetization feature launch
 
 | Task | Scope | Priority | Effort | Notes |
 |------|-------|----------|--------|-------|
@@ -118,25 +150,35 @@ If sprint capacity allows, consider:
 Week 1 (Dec 1-5):
   • M-007: Remove duplicate login (2–3 days)
   • Setup monitoring & alerting (2–3 days)
-  • Database query analysis starts
+  • Monetization: Database schema + migrations (2–3 days)
+  • Monetization: Core service layer begins
 
 Week 2 (Dec 8-12):
-  • API caching implementation (3–4 days)
-  • Load test suite creation (3–4 days)
-  • VERIFY_FLOW_REDESIGN: UI updates (3–4 days)
-  • Logging enhancement begins
+  • Monetization: API endpoints (2–3 days)
+  • Monetization: Frontend dashboard UI (3–4 days)
+  • Monetization: Business logic & calculations (2–3 days)
+  • Database query analysis starts
 
 Week 3 (Dec 15-19):
-  • Gunicorn tuning & optimization (2–3 days)
-  • API documentation generation (2–3 days)
-  • Error tracking implementation (2–3 days)
-  • Dependency audit & updates (2–3 days)
-  • Docker optimization (1–2 days)
+  • Monetization: Comprehensive testing (2–3 days)
+  • Monetization: Withdrawal integration (2–3 days)
+  • Monetization: Admin controls & fraud detection (2 days)
+  • Monetization: Email notifications (1–2 days)
+  • CI/CD validation & security review
 
-Sprint Review: Dec 19-20
-  • 15–20 deliverables reviewed
-  • Production performance baseline established
-  • Feature completeness tracked
+Week 4 (Dec 22-26):
+  • Monetization: Bug fixes & hardening (2 days)
+  • Monetization: Documentation & runbooks (1–2 days)
+  • Final CI/CD test run
+  • Stage environment validation
+  • Production deployment prep
+
+Sprint Review & Production Deployment: Dec 27-30
+  • Feature launch to live server
+  • 85%+ test coverage verified
+  • Zero CI/CD failures
+  • All smoke tests passing
+  • Gradual rollout (10% → 50% → 100%)
 ```
 
 ---
