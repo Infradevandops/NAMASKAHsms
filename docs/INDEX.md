@@ -30,6 +30,8 @@
 - **[README.md](../README.md)** - Project overview, architecture, quick start
 - **[QUICK_START.md](./QUICK_START.md)** - Installation and setup guide
 - **[CHANGELOG.md](../CHANGELOG.md)** - Version history and releases
+- **[FEATURES.md](./features/FEATURES.md)** - Complete platform feature inventory (32 features) ⭐ **START HERE FOR FEATURES**
+- **[FEATURES_ARCHITECTURE.md](./features/FEATURES_ARCHITECTURE.md)** - Visual architecture diagram (Mermaid)
 
 ### Status & Planning
 - **[docs/status/PLATFORM_STATUS.md](./status/PLATFORM_STATUS.md)** - Current platform status ⭐ START HERE
@@ -89,6 +91,12 @@
 
 **Understand the current status**
 → [docs/status/PLATFORM_STATUS.md](./status/PLATFORM_STATUS.md)
+
+**See all 32 platform features**
+→ [docs/features/FEATURES.md](./features/FEATURES.md) ⭐
+
+**View architecture diagram**
+→ [docs/features/FEATURES_ARCHITECTURE.md](./features/FEATURES_ARCHITECTURE.md)
 
 **Ops runbook (deploy, infra, emails)**
 → [docs/status/OPS_SUMMARY.md](./status/OPS_SUMMARY.md)
@@ -161,6 +169,8 @@ docs/
 │   ├── SMS_LOGIC.md                  # SMS logic
 │   └── REFUND_LOGIC_VERIFIED.md      # Refund logic
 ├── features/
+│   ├── FEATURES.md                     # ⭐ Master feature inventory (32 features)
+│   ├── FEATURES_ARCHITECTURE.md        # Visual architecture (Mermaid diagrams)
 │   ├── TELEGRAM_ACCEPTANCE_CRITERIA.md  # Telegram E2E criteria
 │   ├── ADVANCED_ANALYTICS_CUSTOM_REPORTS.md
 │   ├── BILLING_HISTORY.md
@@ -288,5 +298,5 @@ docs/
 
 ---
 
-**Last Updated**: November 2026  
+**Last Updated**: November 2026
 **Maintained By**: Engineering Team

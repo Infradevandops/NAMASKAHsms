@@ -2,6 +2,10 @@
 
 All notable changes to the Vrenum SMS project.
 
+> **For the complete, authoritative feature inventory**, see **[FEATURES.md](docs/features/FEATURES.md)** (all 32 features with versions, capabilities, and documentation links).
+>
+> This CHANGELOG documents *what changed in each release*. FEATURES.md documents *what exists in the platform*.
+
 ## [Session Execution Complete — 3 Phases, All Deliverables Deployed] - November 28, 2026
 
 ### Session Summary

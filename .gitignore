@@ -142,3 +142,7 @@ docs/artifacts/
 # Root-level duplicate scripts (canonical versions are in scripts/)
 /deploy.sh
 /Makefile
+
+# NOTE: docs/features/FEATURES.md is COMMITTED (not ignored)
+# It is the authoritative feature inventory and should be versioned with releases.
+# See FEATURES.md header for maintenance process.

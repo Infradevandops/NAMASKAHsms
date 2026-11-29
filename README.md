@@ -11,6 +11,31 @@
 
 ---
 
+## 🎯 Platform Features
+
+**32 Stable Features** across 7 capability categories. See the complete feature inventory:
+
+- **[FEATURES.md](docs/features/FEATURES.md)** — Authoritative feature list (all 32 features with versions & docs)
+- **[FEATURES_ARCHITECTURE.md](docs/features/FEATURES_ARCHITECTURE.md)** — Visual Mermaid diagrams of platform architecture
+
+### Quick Feature Overview
+- ✅ Multi-provider SMS verification (TextVerified + fallback)
+- ✅ Voice call verification with transcription
+- ✅ Tiered subscriptions (Basic, Pro, Enterprise)
+- ✅ Payment processing (Paystack integration)
+- ✅ Advanced analytics & custom reports
+- ✅ GDPR compliance tools
+- ✅ KYC verification system
+- ✅ Telegram SMS forwarding bot
+- ✅ Comprehensive admin dashboard
+- ✅ Email system with 20 templates
+- ✅ Usage quotas & rate limiting
+- ✅ Disputes & support tickets
+
+**[→ View all 32 features with detailed descriptions](docs/features/FEATURES.md)**
+
+---
+
 ## Architecture Overview
 
 VRENUM SMS follows a **Modular Monolith** architecture pattern, providing the benefits of microservices organization while maintaining the simplicity of a monolithic deployment.
