@@ -1,6 +1,7 @@
+---
 name: CI - Minimal & Reliable
 
-on:
+"on":
   push:
     branches: [main, develop]
   pull_request:
@@ -26,8 +27,10 @@ jobs:
           sudo mv gitleaks /usr/local/bin/
       - name: Scan for secrets (report-only)
         run: |
-          gitleaks detect --source . --config tools/gitleaks.toml --verbose --no-git --exit-code 0 || true
-          gitleaks detect --source . --config tools/gitleaks.toml --verbose --log-opts="origin/main..HEAD" --exit-code 0 || true
+          gitleaks detect --source . --config tools/gitleaks.toml \
+            --verbose --no-git --exit-code 0 || true
+          gitleaks detect --source . --config tools/gitleaks.toml \
+            --verbose --log-opts="origin/main..HEAD" --exit-code 0 || true
 
   code-quality:
     name: Code Quality
@@ -314,8 +317,8 @@ jobs:
 
       - name: Run Session Security tests
         env:
-          DATABASE_URL: sqlite:///:memory:
-          REDIS_URL: redis://localhost:6379/0
+          DATABASE_URL: "sqlite:///:memory:"
+          REDIS_URL: "redis://localhost:6379/0"
           SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
           JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
           ENVIRONMENT: testing
