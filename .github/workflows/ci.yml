@@ -1,94 +1,109 @@
----
 name: CI - Minimal & Reliable
 
-"on":
+on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main]  # PRs targeting main must pass CI before merge
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
 
 env:
-  PYTHON_VERSION: '3.11'
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+  DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
+  REDIS_URL: redis://localhost:6379/0
+  SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
+  JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
+  ENVIRONMENT: testing
+  TESTING: "1"
+  TEXTVERIFIED_API_KEY: test-key
+  TEXTVERIFIED_USERNAME: test-user
+  PAYSTACK_SECRET_KEY: test-key
+  TELNYX_ENABLED: "false"
+  FIVESIM_ENABLED: "false"
 
 jobs:
-  # Stage 1: Secrets scan — BLOCKING, runs first, rejects any push with credentials
   secrets-scan:
     name: Secrets Detection
     runs-on: ubuntu-22.04
-    continue-on-error: true  # pre-existing false positive; fix in progress
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # full history so gitleaks can scan all commits in the push
-      - name: Install gitleaks
+          fetch-depth: 0
+      - name: Install Gitleaks
         run: |
-          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz \
-            | tar -xz
-          sudo mv gitleaks /usr/local/bin/
-      - name: Scan for secrets (report-only)
-        run: |
-          gitleaks detect --source . --config tools/gitleaks.toml \
-            --verbose --no-git --exit-code 0 || true
-          gitleaks detect --source . --config tools/gitleaks.toml \
-            --verbose --log-opts="origin/main..HEAD" --exit-code 0 || true
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp
+          sudo install /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: Scan repository
+        run: gitleaks detect --source . --config tools/gitleaks.toml --verbose
 
   code-quality:
-    name: Code Quality
+    name: Python Code Quality
     runs-on: ubuntu-22.04
-    continue-on-error: true  # formatting issues are non-blocking; fix separately
     steps:
       - uses: actions/checkout@v4
-        with:
-          clean: true
-          fetch-depth: 0
-          ref: ${{ github.sha }}
-      - name: Clear pip cache
-        run: |
-          rm -rf ~/.cache/pip
-          rm -rf ~/.local/lib/python*/site-packages
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install linting tools
-        run: pip install flake8 black==24.3.0 isort==5.13.2
-
-      - name: Critical syntax check
-        run: flake8 app/ --count --select=E9,F63,F7,F82 --show-source --statistics || true
-
-      - name: Code formatting check
+          cache: pip
+      - name: Install quality tools
+        run: python -m pip install --upgrade pip flake8 black==24.3.0 isort==5.13.2 bandit==1.7.6
+      - name: Critical Python lint
+        run: flake8 app/ --count --select=E9,F63,F7,F82 --show-source --statistics
+      - name: Formatting and import order
         run: |
-          black --check app/ --diff || true
-          isort --check-only app/ --profile black --diff || true
+          black --check app/ --diff
+          isort --check-only app/ --profile black --diff
+      - name: High-confidence security lint
+        run: bandit -r app/ -ll
 
-  # Stage 2a: Frontend JS unit tests
+  dependency-audit:
+    name: Dependency Vulnerability Audit
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install audit tool
+        run: python -m pip install --upgrade pip pip-audit
+      - name: Audit runtime dependencies
+        run: pip-audit -r requirements.txt
+      - name: Audit test dependencies
+        run: pip-audit -r requirements/requirements-test.txt
+
   frontend-unit-tests:
     name: Frontend Unit Tests
     runs-on: ubuntu-22.04
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-      - name: Install JS dependencies
-        run: npm ci
-      - name: Run JS unit tests
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Run Jest suite (zero tests is a failure)
         run: npm run test:ci
-      - name: Upload coverage
-        uses: actions/upload-artifact@v4
+      - name: Upload frontend coverage
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: js-coverage-${{ github.run_id }}
+          name: frontend-coverage-${{ github.run_id }}
           path: coverage/
+          if-no-files-found: warn
 
-  # Stage 2b: Python startup smoke test (BLOCKING — catches import errors and startup crashes)
-  smoke-test:
-    name: Python Smoke Test
+  python-tests:
+    name: Python Unit API Security Integration and Smoke Tests
     runs-on: ubuntu-22.04
-    needs: [secrets-scan]
-    continue-on-error: true  # pre-existing import failures; does not block deploy
     services:
       postgres:
         image: postgres:15
@@ -99,10 +114,10 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d vrenum_test"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 10
       redis:
         image: redis:7-alpine
         ports:
@@ -111,316 +126,51 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'pip'
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip wheel
-          pip install -r requirements.txt --prefer-binary
-          pip install -r requirements/requirements-test.txt --prefer-binary
-      - name: Run startup smoke tests
-        env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          REDIS_URL: redis://localhost:6379/0
-          SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
-          ENVIRONMENT: testing
-          TESTING: '1'
-          TEXTVERIFIED_API_KEY: test-key
-          TEXTVERIFIED_USERNAME: test-user
-          PAYSTACK_SECRET_KEY: test-key
-        run: |
-          pytest tests/smoke/test_startup_smoke.py -v --tb=short || true
-
-  # Stage 2: Unit tests (only blocking check)
-  unit-tests:
-    name: Unit Tests
-    runs-on: ubuntu-22.04
-    needs: [secrets-scan, frontend-unit-tests, smoke-test]
-    continue-on-error: true  # pre-existing test failures; fix in progress
-
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_DB: vrenum_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: test_password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'pip'
+          cache: pip
           cache-dependency-path: |
             requirements.txt
             requirements/requirements-test.txt
-
-      - name: Cache dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/pip
-            ~/.cache/ms-playwright
-            /usr/bin/psql
-            /usr/bin/pg_isready
-          key: ${{ runner.os }}-deps-${{ hashFiles('**/requirements*.txt') }}-${{ hashFiles('alembic/versions/*.py') }}
-          restore-keys: |
-            ${{ runner.os }}-deps-${{ hashFiles('**/requirements*.txt') }}-
-            ${{ runner.os }}-deps-
-
       - name: Install dependencies
         run: |
-          # Install PostgreSQL client only if not cached
-          if ! command -v psql &> /dev/null; then
-            echo "Installing PostgreSQL client..."
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq postgresql-client
-          else
-            echo "PostgreSQL client already cached"
-          fi
-
-          # Use pip cache and pre-built wheels for faster installation
-          pip install --upgrade pip wheel
+          python -m pip install --upgrade pip wheel
           pip install -r requirements.txt --prefer-binary
           pip install -r requirements/requirements-test.txt --prefer-binary
-
-      - name: Initialize test database
+      - name: Verify test services
+        run: |
+          pg_isready -h localhost -p 5432 -U postgres -d vrenum_test
+          redis-cli -h localhost ping
+      - name: Apply migrations and verify schema
         env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          REDIS_URL: redis://localhost:6379/0
-          SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
-          ENVIRONMENT: testing
-          TESTING: '1'
           PGPASSWORD: test_password
         run: |
-          # Wait for PostgreSQL to be ready
-          until pg_isready -h localhost -p 5432 -U postgres; do
-            echo "Waiting for PostgreSQL..."
-            sleep 2
-          done
-
-          # Terminate all connections and drop database
-          psql -h localhost -U postgres -c \
-            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'vrenum_test';"
-          psql -h localhost -U postgres -c "DROP DATABASE IF EXISTS vrenum_test;"
-          psql -h localhost -U postgres -c "CREATE DATABASE vrenum_test;"
-          # Run migrations to ensure schema matches production
-          alembic upgrade head || true
-
-          echo "✅ Test database initialized with migrations"
-
-      - name: Run unit tests
-        env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          REDIS_URL: redis://localhost:6379/0
-          SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
-          ENVIRONMENT: testing
-          TESTING: '1'
-          TEXTVERIFIED_API_KEY: test-key
-          TEXTVERIFIED_USERNAME: test-user
-          PAYSTACK_SECRET_KEY: test-key
-          TELNYX_ENABLED: 'false'
-          FIVESIM_ENABLED: 'false'
+          alembic upgrade head
+          alembic check
+      - name: Run complete supported Python suites
         run: |
-          pytest tests/unit/test_api_key_service.py \
-                 tests/unit/test_analytics_service.py \
-                 tests/unit/test_balance_service.py \
-                 tests/unit/test_cache.py \
-                 tests/unit/test_models.py \
-                 tests/unit/test_utils.py \
-                 tests/unit/test_carrier_lookup.py \
-                 tests/unit/test_phone_validator.py \
-                 tests/unit/test_stability_fixes.py \
-                 tests/unit/test_tv_webhook.py \
-                 tests/unit/test_notification_service.py \
-                 tests/unit/test_notification_center.py \
-                 tests/unit/test_email_service.py \
-                 tests/unit/test_email_hardening.py \
-                 tests/unit/test_auth_service.py \
-                 tests/unit/test_refund_service.py \
-                 tests/unit/test_pricing_calculator.py \
-                 tests/unit/test_tier_service.py \
-                 tests/unit/test_verification_flow.py \
-                 tests/unit/test_sms_polling.py \
-                 tests/unit/test_fraud_detection.py \
-                 tests/unit/test_webhook_notifications.py \
-                 tests/unit/test_security_utils.py \
-                 tests/unit/test_textverified_service.py \
-                 tests/unit/test_payment_service.py \
-                 tests/unit/test_wallet_service.py \
-                 tests/unit/test_stock_monitor.py \
-                 tests/unit/test_billing.py \
-                 tests/unit/test_notification_dispatcher.py \
-                 tests/unit/test_rental_area_code_gating.py \
-                 tests/smoke/test_startup_smoke.py \
-                 tests/smoke/test_mobile_responsiveness.py \
-            --cov=app \
-            --cov-report=xml \
-            --cov-report=term-missing:skip-covered \
-            --cov-fail-under=30 \
-            --tb=long \
-            -v 2>&1 | tee unit_test_output.txt || true
-
-      - name: Upload test output
+          set -o pipefail
+          pytest tests/unit/ tests/api/ tests/security/ tests/integration/ tests/smoke/ \
+            --cov=app --cov-report=xml --cov-report=term-missing:skip-covered \
+            --cov-fail-under=30 --tb=short -v 2>&1 | tee python-test-output.txt
+      - name: Upload Python test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unit-test-output-${{ github.run_id }}
-          path: unit_test_output.txt
+          name: python-test-evidence-${{ github.run_id }}
+          path: |
+            python-test-output.txt
+            coverage.xml
+          if-no-files-found: warn
 
-
-  # Stage 3: Session Security Tests (BLOCKING — M-010)
-  session-security:
-    name: Session Security Tests
-    runs-on: ubuntu-22.04
-    needs: [secrets-scan]
-    # No continue-on-error: this job MUST pass to protect session integrity
-
-    services:
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip wheel
-          pip install -r requirements.txt --prefer-binary
-          pip install -r requirements/requirements-test.txt --prefer-binary
-
-      - name: Run Session Security tests
-        env:
-          DATABASE_URL: "sqlite:///:memory:"
-          REDIS_URL: "redis://localhost:6379/0"
-          SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
-          ENVIRONMENT: testing
-          TESTING: '1'
-        run: |
-          pytest tests/unit/test_session_security.py -v --tb=short
-
-  # Stage 3: Integration tests (blocking gate — E-005)
-  integration-tests:
-    name: Integration Tests
-    runs-on: ubuntu-22.04
-    needs: [unit-tests]
-    continue-on-error: true  # no blocking integration tests yet; infra failures non-blocking
-
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_DB: vrenum_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: test_password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip wheel
-          pip install -r requirements.txt --prefer-binary
-          pip install -r requirements/requirements-test.txt --prefer-binary
-
-      - name: Initialize test database
-        env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          PGPASSWORD: test_password
-        run: |
-          until pg_isready -h localhost -p 5432 -U postgres; do
-            sleep 2
-          done
-          psql -h localhost -U postgres -c "DROP DATABASE IF EXISTS vrenum_test;" || true
-          psql -h localhost -U postgres -c "CREATE DATABASE vrenum_test;" || true
-          alembic upgrade head || true
-
-      - name: Run integration tests
-        env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          REDIS_URL: redis://localhost:6379/0
-          SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
-          ENVIRONMENT: testing
-          TESTING: '1'
-          TEXTVERIFIED_API_KEY: test-key
-          TEXTVERIFIED_USERNAME: test-user
-          PAYSTACK_SECRET_KEY: test-key
-        run: |
-          # Run integration tests if they exist
-          if [ -d "tests/integration" ] && [ "$(ls -A tests/integration/*.py 2>/dev/null)" ]; then
-            pytest tests/integration/ -v --tb=short --maxfail=5 || echo "⚠️ Integration tests failed but continuing"
-          else
-            echo "ℹ️ No integration tests found, skipping"
-          fi
-
-  # Optional: E2E tests (non-blocking, main only)
   e2e-tests:
-    name: E2E Tests
+    name: Release-Critical E2E Tests
     runs-on: ubuntu-22.04
-    if: github.ref == 'refs/heads/main'
-    needs: [unit-tests]
-    continue-on-error: true
-
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     services:
       postgres:
         image: postgres:15
@@ -431,11 +181,10 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d vrenum_test"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
-
+          --health-retries 10
       redis:
         image: redis:7-alpine
         ports:
@@ -444,80 +193,80 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
-
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'pip'
-
+          cache: pip
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip wheel
           pip install -r requirements.txt --prefer-binary
-          pip install pytest pytest-asyncio pytest-playwright pytest-html
-
-      - name: Initialize Database
+          pip install -r requirements/requirements-test.txt --prefer-binary
+      - name: Apply database migrations
         env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-        run: |
-          psql -h localhost -U postgres -c "CREATE DATABASE vrenum_test;" 2>/dev/null || true
-          alembic upgrade head || true
-
-      - name: Install Playwright
+          PGPASSWORD: test_password
+        run: alembic upgrade head
+      - name: Install Playwright browsers
         run: playwright install chromium --with-deps
-
-      - name: Start Application
-        env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          REDIS_URL: redis://localhost:6379/0
-          SECRET_KEY: test-secret-key-for-ci-testing-only-min-32-chars
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-testing-min-32-chars
-          ENVIRONMENT: testing
-          TESTING: '1'
-          TEXTVERIFIED_API_KEY: test-key
-          PAYSTACK_SECRET_KEY: test-key
+      - name: Start application
         run: |
-          until pg_isready -h localhost -p 5432 -U postgres; do
-            echo "Waiting for PostgreSQL..."
+          set -o pipefail
+          uvicorn main:app --host 0.0.0.0 --port 8000 --log-level info > app-startup.log 2>&1 &
+          echo $! > app.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8000/health >/dev/null; then
+              exit 0
+            fi
             sleep 2
           done
-
-          uvicorn main:app --host 0.0.0.0 --port 8000 --log-level debug 2>&1 | tee app-startup.log &
-          APP_PID=$!
-
-          for i in {1..60}; do
-            if curl -sf http://localhost:8000/health > /dev/null 2>&1; then
-              echo "✅ App is ready"
-              break
-            fi
-            echo "Waiting for app... ($i/60)"
-            sleep 1
-          done
-
-          if ! curl -f http://localhost:8000/health; then
-            echo "❌ App failed to start"
-            cat app-startup.log
-            kill $APP_PID 2>/dev/null || true
-          fi
-
-      - name: Run E2E Tests
+          cat app-startup.log
+          exit 1
+      - name: Run E2E tests
         env:
-          DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
-          REDIS_URL: redis://localhost:6379/0
-          SECRET_KEY: test-secret-key-for-ci-testing-only-min-32-chars
-          JWT_SECRET_KEY: test-jwt-secret-key-for-ci-testing-min-32-chars
-          ENVIRONMENT: testing
-          TESTING: '1'
           BASE_URL: http://localhost:8000
           TEST_USER_EMAIL: admin@vrenum.app
           TEST_USER_PASSWORD: test-password-123
-        run: pytest tests/e2e/ -v --html=e2e-report.html -m "not slow" || true
-
-      - name: Upload E2E Reports
-        uses: actions/upload-artifact@v4
+        run: pytest tests/e2e/ -v --html=e2e-report.html -m "not slow"
+      - name: Upload E2E evidence
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: e2e-reports-${{ github.run_id }}
-          path: e2e-report.html
+          name: e2e-evidence-${{ github.run_id }}
+          path: |
+            e2e-report.html
+            app-startup.log
+          if-no-files-found: warn
+
+  required-checks:
+    name: required-checks
+    runs-on: ubuntu-22.04
+    if: always()
+    needs:
+      - secrets-scan
+      - code-quality
+      - dependency-audit
+      - frontend-unit-tests
+      - python-tests
+      - e2e-tests
+    steps:
+      - name: Enforce every required result
+        env:
+          SECRETS: ${{ needs.secrets-scan.result }}
+          QUALITY: ${{ needs.code-quality.result }}
+          DEPENDENCIES: ${{ needs.dependency-audit.result }}
+          FRONTEND: ${{ needs.frontend-unit-tests.result }}
+          PYTHON: ${{ needs.python-tests.result }}
+          E2E: ${{ needs.e2e-tests.result }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          set -eu
+          for result in "$SECRETS" "$QUALITY" "$DEPENDENCIES" "$FRONTEND" "$PYTHON"; do
+            test "$result" = success || { echo "Required CI job did not succeed: $result"; exit 1; }
+          done
+          if [ "$EVENT_NAME" = push ] && [ "$REF" = refs/heads/main ]; then
+            test "$E2E" = success || { echo "Main-branch E2E job did not succeed: $E2E"; exit 1; }
+          fi
