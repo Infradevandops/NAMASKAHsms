@@ -220,7 +220,7 @@ VRENUM SMS provides a complete SMS verification platform with multi-provider rou
   - Webhook handling for payment confirmations
 - **Current integration**: Paystack Checkout/card collection; the inspected payment service currently submits NGN charges after converting the wallet's USD-denominated deposit amount using `settings.ngn_usd_rate`
 - **Provider fees**: Paystack calculates and applies its own transaction fees under the merchant account's fee-bearer/settlement configuration. NAMASKAH must not add a separate transfer/processing surcharge or deduct the same provider fee again from wallet credit.
-- **Minimum funding**: No universal $5 platform minimum is intended. The server must mirror the actual Paystack collection minimum for the request currency/channel and the merchant account. The current hardcoded $5 schema/UI rule is tracked for correction in [the wallet funding and single-purchase task](../engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md).
+- **Minimum funding**: No universal $5 platform minimum. Paystack NGN collection is checked server-side against configurable `PAYSTACK_MIN_COLLECTION_NGN` after USD-to-NGN conversion and minor-unit rounding. The checkout methods endpoint returns the derived USD input minimum; the live merchant dashboard remains authoritative.
 - **API currency note**: The current service sends NGN minor units; a USD card route is not established merely by Paystack supporting USD in selected markets. Confirm account enablement before exposing it.
 - **Other providers**: Flutterwave is not currently integrated in this repository.
 - **API Endpoints**:
@@ -231,8 +231,7 @@ VRENUM SMS provides a complete SMS verification platform with multi-provider rou
 #### Cryptocurrency Wallet Deposits — ⚠️ Implemented, settlement reviewed manually
 - **Assets**: BTC, ETH, SOL, LTC (only when the corresponding deposit address is configured)
 - **Flow**: Create a pending crypto intent, submit transaction details, then admin reviews and approves/cancels settlement
-- **Important limitation**: The current crypto intent endpoint validates a positive amount but does not enforce a configured per-asset/network minimum. The wallet UI's existing $5 hint is not a substitute for server-side validation.
-- **Funding minimum**: Must be defined per asset/network and operational settlement policy; do not inherit Paystack's card/NGN minimum.
+- **Funding minimum**: Each crypto asset requires its own `CRYPTO_MINIMUM_USD_BTC`, `CRYPTO_MINIMUM_USD_ETH`, `CRYPTO_MINIMUM_USD_SOL`, or `CRYPTO_MINIMUM_USD_LTC` setting alongside its configured address. The API hides rails without both values and rejects below-minimum intents before creating pending records. Set values only after approving network and settlement policy.
 - **Flutterwave**: Not integrated in this repository and must not be presented as an available payment option.
 
 #### Tiered Subscription System — ✅ Stable
