@@ -43,7 +43,7 @@ Workflows currently present:
 |---|---|---|
 | Secrets scan | `continue-on-error: true`; Gitleaks commands use `--exit-code 0` and `|| true` | Fail the job on a real secret finding; allow only reviewed, narrow false-positive exceptions |
 | Code quality | `continue-on-error: true`; Flake8, Black and isort failures are swallowed with `|| true` | Syntax, lint and formatting failures must fail CI |
-| Frontend unit tests | `continue-on-error: true` | Required and blocking |
+| Frontend unit tests | `continue-on-error: true`; Jest uses `--passWithNoTests` | Required and blocking; remove the no-tests success escape and assert tests were discovered |
 | Python startup smoke | `continue-on-error: true`; pytest command ends in `|| true` | Required and blocking |
 | Python unit tests | `continue-on-error: true`; pytest output is piped to `tee` without reliable `pipefail`, then `|| true` | Run the full intended suite; preserve exit code with `set -o pipefail`; no failure suppression |
 | Unit test selection | CI uses a manually maintained subset of test paths, so many tests in `tests/unit/` never run | Run the complete supported unit suite; explicitly include newly added payment tests |
@@ -81,6 +81,7 @@ Current `codeql.yml` uses `continue-on-error: true`. Security analysis should be
 
 - CI run for commit `8f6a33d5` failed on 29 November 2026 in `Session Security Tests`: `tests/unit/test_session_security.py::TestLogoutRevokesJWT::test_logout_blacklists_access_token` expected HTTP 401 after logout but received HTTP 200.
 - The same failure log shows Redis connection refusals during the test, plus SQLite missing-table errors for `whitelabel_custom_domains`. The test environment/fixtures must provide the dependencies and schema required by the behaviour being tested; the test must not be weakened to accept HTTP 200.
+- The same run reports `PytestConfigWarning: Unknown config option: timeout`, while `pytest.ini` configures `timeout = 30` and `requirements/requirements-test.txt` does not currently install `pytest-timeout`. Install and pin the intended plugin or remove the unsupported option; required CI must not leave test configuration warnings unresolved.
 - CI run for commit `23f1f367` completed successfully on 29 November 2026.
 - The 29 November production deployment run for `23f1f367` failed after the application never became healthy. Its logs show Alembic startup failing to authenticate to the configured Neon PostgreSQL database (`password authentication failed for user 'neondb_owner'`). This is a deployment/environment/configuration failure, not a reason to bypass health checks.
 - CodeQL runs have completed successfully in the inspected recent history, but the workflow is configured as non-blocking.
@@ -301,7 +302,7 @@ Required checks:
 - Flake8 critical errors and agreed lint rules.
 - Black formatting check.
 - isort import ordering check.
-- Frontend Jest suite.
+- Frontend Jest suite must discover at least one test; no `--passWithNoTests` success fallback in required CI.
 - Gitleaks secret detection; no blanket `continue-on-error`, `--exit-code 0`, or `|| true`.
 - Dependency vulnerability audit for runtime and test dependencies; high/critical findings block unless an approved, scoped, expiring exception exists.
 - CodeQL/security analysis as a required release check.
@@ -394,7 +395,8 @@ The current assessment could not verify that required status checks are configur
 - [ ] Any required job that is skipped unexpectedly prevents the aggregate gate from passing.
 - [ ] All listed existing and new payment/purchase test files run in CI.
 - [ ] Full supported Python unit/API/security/integration/smoke suites run and pass.
-- [ ] Release-critical E2E and frontend unit suites run and pass.
+- [ ] Release-critical E2E and frontend unit suites run and pass; Jest cannot pass with zero discovered tests.
+- [ ] Pytest timeout configuration is backed by an installed, pinned plugin or removed; no unknown pytest config warnings remain.
 - [ ] Migrations run and schema checks pass without ignored errors.
 - [ ] Secret scan, code quality, dependency audit and CodeQL/security gates pass.
 - [ ] Test and coverage reports are uploaded without hiding the originating exit code.
