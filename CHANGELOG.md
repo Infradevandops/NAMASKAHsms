@@ -6,6 +6,20 @@ All notable changes to the Vrenum SMS project.
 >
 > This CHANGELOG documents *what changed in each release*. FEATURES.md documents *what exists in the platform*.
 
+## [CI Gate and Wallet Funding Hardening — In Progress] - November 30, 2026
+
+### Added
+- Blocking CI Gate with secrets scanning, code quality, dependency audit, frontend tests, complete supported Python test discovery, E2E, CodeQL and an aggregate required check.
+- PostgreSQL/Redis CI services, strict migration checks, pytest-timeout installation and test artifacts that preserve command exit status.
+- Exact-SHA production deployment authorization, stale-main rejection, strict production migration steps and read-only post-deploy health smoke.
+- Decimal-cent wallet balance checks/debits and regression coverage for $0.91 balance against a $0.90 purchase.
+- Configurable Paystack NGN collection minimum validation and server-derived minimum metadata; removed the universal $5 checkout schema/UI floor.
+- Fail-closed per-asset crypto minimum configuration; assets without both a deposit address and approved minimum are not exposed.
+
+### Verification status
+- Workflow changes and regression tests are committed; full CI green, branch ruleset required-check configuration, production credentials, post-deploy smoke and rollback rehearsal remain open.
+- No production deployment is claimed from this implementation pass.
+
 ## [Session Execution Complete — 3 Phases, All Deliverables Deployed] - November 28, 2026
 
 ### Session Summary
