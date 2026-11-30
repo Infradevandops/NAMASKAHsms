@@ -5,7 +5,6 @@ import hashlib
 import hmac
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-import math
 from typing import Any, Dict, Optional
 
 import requests
