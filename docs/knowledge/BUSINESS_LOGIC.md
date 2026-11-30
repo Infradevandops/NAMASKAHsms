@@ -61,8 +61,21 @@ That's the entire business model.
 
 ## Admin vs Regular Users
 
-- **Regular users** — balance stored in database, topped up via Paystack
-- **Admin** — balance is the live TextVerified account balance, no Paystack needed
+- **Regular users** — balance stored in database; the current card/Checkout integration is Paystack.
+- **Crypto deposits** — BTC/ETH/SOL/LTC are recorded as pending intents and require the existing admin settlement approval flow.
+- **Admin** — balance is the live TextVerified account balance, no Paystack needed.
+
+## Wallet Funding Rules
+
+- A wallet deposit minimum is a **payment-rail constraint**, not a minimum wallet balance or a condition for buying a verification.
+- Do not use a universal $5 floor. Resolve the minimum from the active provider, market, currency, collection channel, and merchant-account configuration.
+- Current code inspection: Paystack's payment service converts a USD-denominated wallet amount into NGN minor units and sends `currency: NGN`. Paystack's published reference minimum for NGN collection is NGN 50. Its USD collection reference is USD 2 only where USD collection is enabled; this repository's current Paystack request does not use USD.
+- The crypto intent endpoint is separate and currently records pending intents for manual review. Define any minimum per configured asset/network; do not reuse a card/bank-transfer threshold without a technical reason.
+- Flutterwave is not integrated in the current repository.
+- NAMASKAH does not add a separate payment/transfer fee. Paystack/provider fees are calculated and handled under the provider's fee-bearer and settlement settings. Do not add them to the wallet debit or subtract them again from the wallet credit. Record provider-reported fee and net settlement separately when available.
+- Purchase rule: spendable balance >= final server-calculated service price. For example, $0.91 balance covers a $0.90 service and must proceed directly, leaving $0.01. No funding minimum applies to this purchase.
+
+Implementation task: [Single Verification Purchase and Wallet Funding](../engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md).
 
 ---
 
