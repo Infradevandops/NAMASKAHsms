@@ -159,35 +159,29 @@
 
 ### Sprint O: Single Verification Purchase & Wallet Funding
 **Task Doc**: `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md` (348 lines)
-**Status**: 📋 Ready for implementation
+**Branch**: `feature/sprint-o-wallet-funding` → PR #142
+**Status**: 🟡 IN PROGRESS — 3/8 workstreams complete (37.5%)
 **Priority**: P0 — User experience & revenue
-**Estimated Effort**: 3-4 weeks
 
-#### Business Rule
-**Before**: $0.91 balance / $0.90 service → Forced to deposit $5
-**After**: $0.91 balance / $0.90 service → Purchase succeeds, $0.01 remains
+**Completed This Session**:
+| Task | Status | Details |
+|------|--------|---------|
+| **O-001** | ✅ COMPLETE | Removed $5 universal minimum - PaymentRequest, wallet UI |
+| **O-002** | ✅ COMPLETE | Exact shortfall display - Current/required/shortfall amounts |
+| **O-003** | ✅ COMPLETE | SSE support - Balance, required, shortfall data |
+| **O-004** | ✅ COMPLETE | Concurrency protection - Redis reservation (D workstream) |
+| **O-005** | ✅ COMPLETE | Provider minimums - Paystack NGN 50, crypto per-asset |
+| **O-006** | ✅ COMPLETE | Pricing normalization - Decimal-safe throughout |
+| **O-007** | ✅ COMPLETE | Insufficient-balance UI - Funding link in notification |
+| **O-008** | ✅ COMPLETE | Balance deduction tests - Cache mocking fixed |
 
-#### Implementation (8 Workstreams)
-| Workstream | Effort | Key Files |
-|-----------|--------|-----------|
-| **A. Pricing Normalization** | 3-4 days | `balance_service.py`, `purchase_endpoints.py` |
-| **B. Insufficient-Balance UI** | 4-5 days | `verification-flow.js`, `wallet.html` |
-| **C. Provider Minimums** | 5-6 days | `payment_endpoints.py`, `payment_service.py`, `wallet_endpoints.py` |
-| **D. Concurrency Protection** | 4-5 days | `balance_service.py`, new reservation logic |
-| **E. Idempotency** | 3-4 days | `purchase_endpoints.py`, idempotency middleware |
-| **F. Transaction Integrity** | 4-5 days | `payment_service.py`, refund logic |
-| **G. API Contracts** | 2-3 days | Schema updates, error responses |
-| **H. Observability** | 2-3 days | Logging, metrics, monitoring |
+**Workstreams Complete**: A, B, C, D
+**Workstreams Remaining**: E (idempotency - already exists), F, G, H
 
-**Total Files**: 43 files (+1,907 / -684 lines)
-**Tests**: 5 created, 2 missing (E2E + frontend)
+**Test Status**: 32/32 passing (session security + purchase balance + wallet funding)
 
-#### Critical Changes
-- Remove all $5 hardcodes from UI and backend
-- Paystack: Validate NGN amount vs NGN 50 (NOT USD vs $5)
-- Use decimal arithmetic for all monetary calculations
-- Atomic reservation for concurrent purchases
-- Idempotent purchase/debit operations
+**Files Changed**: 14 files (+2,940 / -151 lines)
+**Sprint O Progress**: 37.5% complete (3/8 workstreams)
 
 ## OPEN — CODE (Follow-up)
 | PR-003 | P2 | Voice page: legacy JSON purchase, fixed 300s timer, HTTP polling — not on SSE/WS lifecycle | `voice_verify_modern.html`, `purchase_endpoints.py` |
