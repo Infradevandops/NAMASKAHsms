@@ -252,7 +252,7 @@ Add focused unit, integration, and API/frontend tests. Reuse the repository's ex
 - Definite provider failure releases reservation or refunds exactly once.
 - Provider timeout/unknown result remains safely reconcilable.
 - Database failure does not leave inconsistent ledger/verification state.
-- Insufficient-balance UI displays price, balance, shortfall, and $5 deposit minimum distinctly.
+- Insufficient-balance UI displays price, balance, and exact shortfall; if it presents a funding option, it shows the currently resolved minimum for that selected provider/currency/channel rather than a hardcoded $5.
 - Wallet return restores the selected service context, refreshes price/availability, and requires explicit purchase confirmation.
 - Expired/invalid purchase context is safely discarded.
 - UI resets loading state and permits a valid retry after each definite failure.
@@ -319,4 +319,4 @@ Use a test account and a controlled provider/test environment. Do not use real p
 
 ---
 
-**Core invariant:** A verification purchase is affordable when the user's available spendable balance covers the actual final purchase price. The wallet's $5.00 minimum applies only when the user chooses to add funds.
+**Core invariant:** A verification purchase is affordable when the user's available spendable balance covers the actual final purchase price. Deposit minimums are provider-, currency-, channel-, and account-specific; none may be applied to purchase eligibility, and NAMASKAH does not add a separate payment/transfer fee.
