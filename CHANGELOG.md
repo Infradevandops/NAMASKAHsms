@@ -139,6 +139,13 @@ Full 3-phase execution completing 30 deliverables across security hardening, tes
 - Clarified that NAMASKAH does not add a separate transfer/processing surcharge; provider fees and settlement amounts must be handled and reconciled separately from wallet credit.
 - Updated the engineering task, feature inventory/architecture, business logic, pricing reference, and revenue/ROI assumptions.
 
+## [CI Green-Gate Assessment] - November 30, 2026
+
+### Documentation
+- Added `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md` with a repository-specific audit of GitHub Actions, recent failed CI/deploy evidence, exact-SHA deployment requirements, branch protection, post-deploy smoke/rollback requirements, and explicit test-file acceptance criteria.
+- Linked the CI release-gate task from the single-verification purchase/funding task and active sprint.
+- Documented that non-blocking jobs, swallowed test failures, manual deployment bypass, and deploying a moving `origin/main` reference must be corrected before claiming green-only automatic deployment.
+
 ## [Unreleased]
 
 ### In Progress
