@@ -184,7 +184,7 @@ class BalanceService:
             transaction = Transaction(
                 id=str(uuid.uuid4()),
                 user_id=user.id,
-                amount=-debit_amount,
+                amount=-float(debit_amount),
                 type="sms_purchase",
                 description=f"SMS verification for {service_name}",
                 service=service_name,
