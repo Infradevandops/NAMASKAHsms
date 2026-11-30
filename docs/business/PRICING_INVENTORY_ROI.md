@@ -54,10 +54,22 @@ Filter Premiums (PAYG Tier)
 - ISP Filtering: $0.50 per SMS
 - Combined Filters: $0.75 per SMS
 
-Payment Processing
-- Paystack Fee: 1.5% plus 100 Naira (approximately $0.07)
-- Currency Conversion: NGN to USD at 1,500 rate
-- Net Processing Cost: approximately 2-3% of transaction
+Payment Processing (historical planning assumptions — verify live provider terms)
+- Paystack currently handles the card/Checkout integration; the application sends NGN charges after converting the requested USD wallet-credit amount using its configured NGN/USD rate.
+- Paystack's published Nigeria local collection pricing currently lists 1.5% + NGN 100, with the NGN 100 waived below NGN 2,500 and local transaction fees capped at NGN 2,000. International-card pricing differs. Re-check the merchant dashboard and current provider schedule before using these figures in forecasts.
+- Provider fees are handled under Paystack's fee-bearer and settlement settings. NAMASKAH must not add a separate transfer/processing fee to the customer or deduct the same provider fee again from wallet credit.
+- Any provider fee/net-settlement impact is a merchant operating cost only where the merchant's configuration makes it so; do not treat an old percentage estimate as a fixed app-level fee.
+- Currency conversion: current application setting is NGN/USD (see `settings.ngn_usd_rate`); historical figures in this document may use older rates and are not authoritative.
+
+---
+
+## Wallet Funding Minimums — Current Product Rule
+
+There is no universal NAMASKAH $5 minimum deposit. Funding minimums must mirror the active provider's collection minimum for the selected country, currency, channel, and merchant account. The current Paystack code sends NGN charges; its published NGN collection reference minimum is NGN 50. The documented USD 2.00 Paystack minimum applies only when USD collection is enabled, which is not what the current service payload sends. Crypto has a separate manual intent flow and needs asset/network-specific configuration. Flutterwave is not integrated in this repository. Do not confuse customer collection minimums with provider payout/transfer limits.
+
+These provider minimums affect deposits only. They do not impose a minimum spendable wallet balance or verification purchase. A $0.91 balance can buy a $0.90 service. NAMASKAH does not add a separate transfer/processing surcharge; provider fees follow provider settings and must be reconciled separately from wallet credit.
+
+Implementation task: [Single Verification Purchase and Wallet Funding](../engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md).
 
 ---
 
