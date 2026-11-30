@@ -206,7 +206,7 @@ curl -X POST https://challenges.cloudflare.com/turnstile/v0/siteverify \
 
 **Verification**:
 ```bash
-psql "postgresql://neondb_owner:<NEW_PASSWORD>@ep-shy-king-ansjlp5g-pooler.c-6.us-east-1.aws.neon.tech/neondb?sslmode=require" -c "SELECT 1;"
+psql "$DATABASE_URL" -c "SELECT 1;"
 ```
 
 **Status**: [ ] Rotated
