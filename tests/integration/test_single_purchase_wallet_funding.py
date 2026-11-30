@@ -14,7 +14,6 @@ async def test_existing_wallet_balance_purchases_ninety_cent_service_without_top
     db, test_user, test_verification
 ):
     test_user.credits = Decimal("0.91")
-    test_verification.cost = Decimal("0.90")
     db.commit()
 
     affordability = await BalanceService.check_sufficient_balance(
