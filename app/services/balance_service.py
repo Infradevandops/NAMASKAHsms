@@ -145,7 +145,7 @@ class BalanceService:
         reservation_ttl = 300  # 5 minutes
 
         try:
-            reserved = await cache.set(reservation_key, "pending", ex=reservation_ttl, nx=True)
+            reserved = await cache.set(reservation_key, "pending", ttl=reservation_ttl)
             if not reserved:
                 return False, "Another purchase is in progress. Please wait."
 
