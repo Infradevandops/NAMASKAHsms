@@ -13,6 +13,16 @@ def auth(regular_user_token):
     return {"Authorization": f"Bearer {regular_user_token}"}
 
 
+@pytest.fixture(autouse=True)
+def configured_crypto_minimums(monkeypatch):
+    from app.api.billing import wallet_endpoints
+
+    monkeypatch.setattr(wallet_endpoints.settings, "crypto_minimum_usd_btc", 1.0)
+    monkeypatch.setattr(wallet_endpoints.settings, "crypto_minimum_usd_eth", 1.0)
+    monkeypatch.setattr(wallet_endpoints.settings, "crypto_minimum_usd_sol", 1.0)
+    monkeypatch.setattr(wallet_endpoints.settings, "crypto_minimum_usd_ltc", 1.0)
+
+
 class TestCryptoAddresses:
     """Test GET /wallet/crypto/addresses."""
 
@@ -23,6 +33,10 @@ class TestCryptoAddresses:
             mock_settings.effective_eth_address = "0xtest456"
             mock_settings.effective_sol_address = "soltest789"
             mock_settings.effective_ltc_address = None  # LTC not configured
+            mock_settings.crypto_minimum_usd_btc = 1.0
+            mock_settings.crypto_minimum_usd_eth = 1.0
+            mock_settings.crypto_minimum_usd_sol = 1.0
+            mock_settings.crypto_minimum_usd_ltc = 1.0
 
             response = client.get("/api/wallet/crypto/addresses", headers=auth)
 
@@ -93,6 +107,26 @@ class TestCryptoIntent:
         assert tx is not None
         assert tx.type == "credit_pending"
         assert tx.status == "pending"
+
+
+    def test_rejects_below_configured_minimum_without_creating_pending_intent(
+        self, client, auth, db_session
+    ):
+        response = client.post(
+            "/api/wallet/crypto/intent",
+            headers=auth,
+            json={
+                "amount_usd": 0.99,
+                "currency": "btc",
+                "crypto_amount": 0.00001,
+                "address": "bc1qtest123",
+            },
+        )
+        assert response.status_code == 422
+        assert response.json()["detail"]["code"] == "below_provider_minimum"
+        assert db_session.query(PaymentLog).filter(
+            PaymentLog.payment_method == "crypto_btc"
+        ).count() == 0
 
     def test_rejects_invalid_currency(self, client, auth):
         """Rejects unsupported currency."""
