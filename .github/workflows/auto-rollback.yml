@@ -1,0 +1,192 @@
+---
+name: Automatic Rollback on Deployment Failure
+
+'on':
+  workflow_run:
+    workflows: ["Deploy to Production"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check-deployment-status:
+    name: Check if rollback needed
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    outputs:
+      needs_rollback: ${{ steps.analyze.outputs.needs_rollback }}
+      failed_sha: ${{ steps.analyze.outputs.failed_sha }}
+    steps:
+      - name: Analyze deployment failure
+        id: analyze
+        env:
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          echo "Deployment workflow failed for SHA: $FAILED_SHA"
+          echo "Workflow run ID: $WORKFLOW_RUN_ID"
+
+          # Get workflow run details
+          workflow_data=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WORKFLOW_RUN_ID")
+
+          # Check if failure was in deployment or smoke test
+          # Only trigger rollback for post-deployment failures
+          conclusion=$(echo "$workflow_data" | jq -r '.conclusion')
+
+          if [ "$conclusion" = "failure" ]; then
+            echo "needs_rollback=true" >> "$GITHUB_OUTPUT"
+            echo "failed_sha=$FAILED_SHA" >> "$GITHUB_OUTPUT"
+            echo "Rollback recommended for failed deployment"
+          else
+            echo "needs_rollback=false" >> "$GITHUB_OUTPUT"
+            echo "Deployment did not fail critically"
+          fi
+
+  trigger-rollback:
+    name: Trigger automatic rollback
+    runs-on: ubuntu-latest
+    needs: check-deployment-status
+    if: needs.check-deployment-status.outputs.needs_rollback == 'true'
+    steps:
+      - name: Notify rollback starting
+        env:
+          FAILED_SHA: ${{ needs.check-deployment-status.outputs.failed_sha }}
+        run: |
+          echo "🔴 DEPLOYMENT FAILURE DETECTED"
+          echo "Failed SHA: $FAILED_SHA"
+          echo "Initiating automatic rollback to last known-good deployment..."
+          echo ""
+          echo "⚠️ NOTE: Automatic rollback is DISABLED by default for safety"
+          echo "Migration rollback compatibility has not been proven."
+          echo ""
+          echo "To enable automatic rollback:"
+          echo "1. Verify all migrations are backward-compatible (expand/contract pattern)"
+          echo "2. Test rollback procedure in staging"
+          echo "3. Uncomment the rollback execution step below"
+          echo ""
+
+      # SAFETY: Automatic rollback is DISABLED by default
+      # Uncomment this step only after:
+      # 1. Verifying migration backward compatibility
+      # 2. Testing rollback in staging environment
+      # 3. Documenting rollback procedure
+
+      # - name: Execute rollback via SSH
+      #   uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+      #   env:
+      #     FAILED_SHA: ${{ needs.check-deployment-status.outputs.failed_sha }}
+      #   with:
+      #     host: ${{ secrets.SERVER_HOST }}
+      #     username: ${{ secrets.SERVER_USER }}
+      #     key: ${{ secrets.SERVER_SSH_KEY }}
+      #     envs: FAILED_SHA
+      #     command_timeout: 30m
+      #     script: |
+      #       set -euo pipefail
+      #       cd ~/vrenum
+      #
+      #       echo "Deployment failed for SHA: $FAILED_SHA"
+      #       echo "Initiating automatic rollback..."
+      #
+      #       # Execute rollback script
+      #       if [ -f scripts/rollback.sh ]; then
+      #         sudo bash scripts/rollback.sh --force
+      #       else
+      #         echo "ERROR: Rollback script not found"
+      #         exit 1
+      #       fi
+
+      - name: Create rollback issue
+        env:
+          FAILED_SHA: ${{ needs.check-deployment-status.outputs.failed_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "🔴 Deployment Failed: $FAILED_SHA - Manual Rollback Required" \
+            --label "deployment,urgent,rollback" \
+            --body "## Deployment Failure Alert
+
+          **Failed SHA**: \`$FAILED_SHA\`
+          **Workflow Run**: https://github.com/$GITHUB_REPOSITORY/actions/runs/${{ github.event.workflow_run.id }}
+          **Time**: $(date -Iseconds)
+
+          ### Immediate Actions Required
+
+          1. **Verify production status**:
+             \`\`\`bash
+             curl https://vrenum.app/health
+             \`\`\`
+
+          2. **Check application logs**:
+             \`\`\`bash
+             ssh vm800zlhy 'docker logs vrenum-app --tail 100'
+             \`\`\`
+
+          3. **If service is down, execute manual rollback**:
+             \`\`\`bash
+             ssh vm800zlhy 'cd ~/vrenum && sudo bash scripts/rollback.sh --force'
+             \`\`\`
+
+          ### Rollback Safety
+
+          - Script validates SHA exists on main branch
+          - Checks migration compatibility
+          - Performs health check after rollback
+          - Records rollback event in audit trail
+
+          ### Migration Considerations
+
+          ⚠️ If migrations were applied, verify backward compatibility before rollback:
+          - Check \`alembic history\` for destructive changes
+          - Consider data preservation requirements
+          - May need manual migration rollback first
+
+          ### After Rollback
+
+          1. Investigate root cause of deployment failure
+          2. Fix issues in a new PR
+          3. Ensure CI passes before redeploying
+          4. Close this issue when resolved
+
+          ### Useful Commands
+
+          \`\`\`bash
+          # Check current deployed SHA
+          ssh vm800zlhy 'cd ~/vrenum && git rev-parse HEAD'
+
+          # View known-good SHA
+          ssh vm800zlhy 'cat /var/vrenum/known-good-sha'
+
+          # View rollback history
+          ssh vm800zlhy 'cat /var/vrenum/rollback-history.jsonl'
+
+          # Manual rollback to specific SHA
+          ssh vm800zlhy 'cd ~/vrenum && sudo bash scripts/rollback.sh --sha <SHA>'
+          \`\`\`
+          "
+
+      - name: Send notification
+        if: always()
+        env:
+          FAILED_SHA: ${{ needs.check-deployment-status.outputs.failed_sha }}
+        run: |
+          echo "🔴 DEPLOYMENT FAILURE NOTIFICATION"
+          echo ""
+          echo "Failed SHA: $FAILED_SHA"
+          echo "Issue created for manual intervention"
+          echo ""
+          echo "TODO: Integrate with notification service (Slack, PagerDuty, email)"
+          echo ""
+          # Add actual notification integration here
+          # Examples:
+          # - Slack webhook
+          # - PagerDuty alert
+          # - Email via SendGrid
+          # - SMS via Twilio

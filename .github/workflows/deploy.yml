@@ -1,6 +1,7 @@
+---
 name: Deploy to Production
 
-on:
+'on':
   workflow_run:
     workflows: ["CI Gate"]
     types: [completed]
@@ -102,14 +103,24 @@ jobs:
 
             if [ "$healthy" -ne 1 ]; then
               docker compose logs --tail=100
-              echo "Release $DEPLOY_SHA failed readiness. Do not mark it deployed."
-              echo "Automatic rollback is intentionally not attempted: schema rollback compatibility has not been proven."
+              echo "Release $DEPLOY_SHA failed readiness."
+              echo "Do not mark it deployed."
+              echo "Automatic rollback is intentionally not attempted:"
+              echo "schema rollback compatibility has not been proven."
               exit 1
             fi
 
             printf '%s\n' "$DEPLOY_SHA" > .deployed-sha
             echo "DEPLOYED_SHA=$DEPLOY_SHA"
             echo "Release healthy"
+
+            # Record as known-good SHA for rollback capability
+            sudo mkdir -p /var/vrenum
+            echo "$DEPLOY_SHA" | \
+              sudo tee /var/vrenum/known-good-sha >/dev/null
+            echo "$(date -Iseconds) $DEPLOY_SHA" | \
+              sudo tee -a /var/vrenum/known-good-history.txt >/dev/null
+            echo "Recorded $DEPLOY_SHA as known-good deployment"
 
       - name: External read-only production smoke
         env:
@@ -118,7 +129,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          response="$(curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-connrefused "$PROD_URL/health")"
+          response="$(curl --fail --silent --show-error --retry 10 \
+            --retry-delay 6 --retry-connrefused "$PROD_URL/health")"
           echo "$response"
           python - "$response" <<'PY'
           import json
@@ -126,10 +138,13 @@ jobs:
 
           payload = json.loads(sys.argv[1])
           if payload.get("status") != "healthy":
-              raise SystemExit(f"Production health is not healthy: {payload!r}")
+              msg = f"Production health is not healthy: {payload!r}"
+              raise SystemExit(msg)
           PY
-          curl --fail --silent --show-error --retry 5 --retry-delay 4 "$PROD_URL/" >/dev/null
-          echo "Public read-only smoke passed for CI-tested SHA $RELEASE_SHA."
+          curl --fail --silent --show-error --retry 5 --retry-delay 4 \
+            "$PROD_URL/" >/dev/null
+          sha_short=$(echo "$RELEASE_SHA" | cut -c1-8)
+          echo "Public read-only smoke passed for CI-tested SHA $sha_short."
 
       - name: Deployment summary
         if: always()
