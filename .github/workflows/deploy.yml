@@ -63,6 +63,12 @@ jobs:
             esac
             test "${#DEPLOY_SHA}" -eq 40
 
+            REMOTE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk 'NR == 1 {print $1}')"
+            if [ "$REMOTE_MAIN_SHA" != "$DEPLOY_SHA" ]; then
+              echo "Refusing stale SHA $DEPLOY_SHA; server sees main@$REMOTE_MAIN_SHA"
+              exit 1
+            fi
+
             git fetch --no-tags origin "$DEPLOY_SHA"
             git cat-file -e "$DEPLOY_SHA^{commit}"
             git checkout --detach "$DEPLOY_SHA"
@@ -70,6 +76,13 @@ jobs:
             echo "Building tested release $DEPLOY_SHA"
 
             docker compose build app
+
+            REMOTE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk 'NR == 1 {print $1}')"
+            if [ "$REMOTE_MAIN_SHA" != "$DEPLOY_SHA" ]; then
+              echo "Main moved during build; aborting before migration"
+              exit 1
+            fi
+
             echo "Applying database migrations (strict)"
             docker compose run --rm app alembic upgrade head
             docker compose run --rm app alembic check
