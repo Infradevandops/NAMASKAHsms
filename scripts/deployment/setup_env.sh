@@ -48,7 +48,7 @@ RESEND_API_KEY=re_xxx
 RESEND_FROM_EMAIL=admin@vrenum.app
 
 # Monitoring
-SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
+SENTRY_DSN="${SENTRY_DSN:-}"
 MONITORING_ENABLED=true
 
 # Google OAuth
