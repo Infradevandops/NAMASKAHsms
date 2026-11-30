@@ -6,24 +6,22 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  security-events: write
+  actions: read
+  contents: read
+
 jobs:
   analyze:
     name: Analyze (python)
     runs-on: ubuntu-22.04
-    continue-on-error: true  # Never block pushes — results go to Security tab
-    permissions:
-      security-events: write
-      actions: read
-      contents: read
     steps:
       - uses: actions/checkout@v4
-
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
           languages: python
           queries: security-and-quality
-
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
         with:
