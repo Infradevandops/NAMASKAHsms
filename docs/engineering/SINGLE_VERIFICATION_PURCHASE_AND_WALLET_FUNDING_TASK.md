@@ -91,6 +91,15 @@ Examples:
 
 Provider minimums and fees can change or vary by account/channel. Treat provider documentation and the live merchant dashboard/API response as the source of truth, not this table as a permanent hardcoded configuration.
 
+Official references checked for this documentation update (30 November 2026):
+- Paystack supported currencies and collection minimums: https://paystack.com/docs/v2/api/supported-currencies
+- Paystack Nigeria transaction fees: https://support.paystack.com/en/articles/2130306
+- Paystack transfer/payout minimums and limits (a separate operation from collection): https://support.paystack.com/en/articles/2132866
+- Flutterwave Nigeria collection/payout limits: https://www.flutterwave.com/ng/support/payments/flutterwave-limits
+- Flutterwave Nigeria pricing: https://www.flutterwave.com/ng/pricing
+
+The provider pages above describe provider-wide published references. They do not prove which payment channels, currency routes, or fee-bearer options are enabled on NAMASKAH's merchant account. Confirm those in the live dashboard and with test transactions before setting production values.
+
 ## 4. Implementation work
 
 ### Workstream A — Trace and normalize purchase pricing
