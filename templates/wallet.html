@@ -686,7 +686,8 @@
         const usd = parseFloat(document.getElementById('crypto-usd').value);
         cryptoState.currentAsset = document.getElementById('crypto-asset').value.toUpperCase();
 
-        if (usd && usd >= 5) {
+        const minimumUsd = Number(cryptoState.addresses.minimums_usd?.[cryptoState.currentAsset.toLowerCase()]);
+        if (usd && Number.isFinite(minimumUsd) && minimumUsd > 0 && usd >= minimumUsd) {
             const rate = cryptoState.rates[cryptoState.currentAsset];
             cryptoState.selectedAmount = (usd * rate).toFixed(8);
             document.getElementById('required-crypto').textContent = `${cryptoState.selectedAmount} ${cryptoState.currentAsset}`;
@@ -699,7 +700,18 @@
     async function recordIntent() {
         const btn = document.getElementById('record-intent-btn');
         const usd = parseFloat(document.getElementById('crypto-usd').value);
+        const minimumUsd = Number(cryptoState.addresses.minimums_usd?.[cryptoState.currentAsset.toLowerCase()]);
         const originalText = btn.textContent;
+
+        if (!Number.isFinite(minimumUsd) || minimumUsd <= 0 || !Number.isFinite(usd) || usd < minimumUsd) {
+            window.errorHandler.showToast(
+                Number.isFinite(minimumUsd) && minimumUsd > 0
+                    ? `Minimum for ${cryptoState.currentAsset} is ${minimumUsd.toFixed(2)}`
+                    : 'This crypto asset is not configured for deposits',
+                'error'
+            );
+            return;
+        }
 
         btn.disabled = true;
         btn.textContent = 'Generating Secure Address...';
