@@ -61,3 +61,43 @@ async def test_purchase_affordability_does_not_consult_payment_provider_minimums
     assert result["sufficient"] is True
     assert result["current_balance"] == 0.91
     assert result["required"] == 0.90
+
+@pytest.mark.asyncio
+async def test_deducting_ninety_cents_from_ninety_one_cents_leaves_one_cent():
+    from unittest.mock import AsyncMock, patch
+
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+    user = User(
+        id="debit-boundary-user",
+        email="debit@example.com",
+        is_admin=False,
+        credits=Decimal("0.91"),
+    )
+    verification = MagicMock()
+    verification.id = "verification-boundary"
+    verification.phone_number = "+15550000000"
+
+    def close_scheduled_coroutine(coroutine):
+        coroutine.close()
+
+    with patch(
+        "app.services.verification_status_service.mark_verification_failed",
+        new=AsyncMock(),
+    ), patch(
+        "asyncio.create_task", side_effect=close_scheduled_coroutine
+    ):
+        success, error = await BalanceService.deduct_credits_for_verification(
+            db=db,
+            user=user,
+            verification=verification,
+            cost=0.90,
+            service_name="test-service",
+            country_code="US",
+        )
+
+    assert success is True
+    assert error is None
+    assert user.credits == Decimal("0.01")
+    db.flush.assert_called_once()
+    db.execute.assert_called_once()
