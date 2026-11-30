@@ -604,8 +604,8 @@
         if (!amount) {
             amount = parseFloat(document.getElementById('custom-usd').value);
         }
-        if (!amount || amount < 5) {
-            window.errorHandler.showToast('Minimum $5 required', 'error');
+        if (!Number.isFinite(amount) || amount <= 0) {
+            window.errorHandler.showToast('Enter a valid positive funding amount', 'error');
             return;
         }
 
@@ -630,7 +630,11 @@
                     window.location.href = data.authorization_url;
                 }
             } else {
-                window.errorHandler.showToast('Paystack initialization failed', 'error');
+                const errorData = await res.json().catch(() => ({}));
+                window.errorHandler.showToast(
+                    errorData.detail || 'Paystack initialization failed',
+                    'error'
+                );
             }
         } catch (e) {
             console.error(e);
