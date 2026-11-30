@@ -54,6 +54,10 @@ class TestCryptoAddresses:
             mock_settings.effective_eth_address = None
             mock_settings.effective_sol_address = None
             mock_settings.effective_ltc_address = None
+            mock_settings.crypto_minimum_usd_btc = None
+            mock_settings.crypto_minimum_usd_eth = None
+            mock_settings.crypto_minimum_usd_sol = None
+            mock_settings.crypto_minimum_usd_ltc = None
 
             response = client.get("/api/wallet/crypto/addresses", headers=auth)
 
