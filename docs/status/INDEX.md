@@ -7,6 +7,9 @@ This directory contains current project status and active sprint information.
 ### Current Sprint
 - **ACTIVE_SPRINT.md** — Current sprint tasks, status, and blockers
 
+### Engineering Release Gates
+- **../engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md** — CI blocking checks, exact-SHA auto-deploy, production smoke, and rollback task
+
 ### Session & Deployment
 - **SESSION_WRAP_UP.md** — Complete session summary with all deliverables and verification
 - **FINAL_PRODUCTION_TEST_SUMMARY.md** — Production environment test results and verification
