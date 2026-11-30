@@ -212,6 +212,12 @@ class Settings(BaseSettings):
     # Paystack customer collection floor for the currently integrated NGN route.
     # Override only from the merchant's verified Paystack account configuration.
     paystack_min_collection_ngn: float = 50.0
+    # Crypto minima are intentionally unset by default. Enable each asset only
+    # after its network, dust/fee and manual-settlement thresholds are approved.
+    crypto_minimum_usd_btc: Optional[float] = None
+    crypto_minimum_usd_eth: Optional[float] = None
+    crypto_minimum_usd_sol: Optional[float] = None
+    crypto_minimum_usd_ltc: Optional[float] = None
 
     # Crypto Settlement Addresses — must be set via environment variables in production
     btc_address: Optional[str] = None
