@@ -69,8 +69,8 @@ That's the entire business model.
 
 - A wallet deposit minimum is a **payment-rail constraint**, not a minimum wallet balance or a condition for buying a verification.
 - Do not use a universal $5 floor. Resolve the minimum from the active provider, market, currency, collection channel, and merchant-account configuration.
-- Current code inspection: Paystack's payment service converts a USD-denominated wallet amount into NGN minor units and sends `currency: NGN`. Paystack's published reference minimum for NGN collection is NGN 50. Its USD collection reference is USD 2 only where USD collection is enabled; this repository's current Paystack request does not use USD.
-- The crypto intent endpoint is separate and currently records pending intents for manual review. Define any minimum per configured asset/network; do not reuse a card/bank-transfer threshold without a technical reason.
+- Current code: Paystack converts the USD wallet-credit amount to NGN minor units and sends `currency: NGN`. The server checks the rounded NGN charge against configurable `PAYSTACK_MIN_COLLECTION_NGN` (reference default NGN 50). A USD Paystack collection route is not enabled by the current request.
+- The crypto intent endpoint is separate and records pending intents for manual review only after its asset-specific `CRYPTO_MINIMUM_USD_*` and deposit address are configured. Missing minimum configuration disables that asset; do not reuse a card/bank-transfer threshold.
 - Flutterwave is not integrated in the current repository.
 - NAMASKAH does not add a separate payment/transfer fee. Paystack/provider fees are calculated and handled under the provider's fee-bearer and settlement settings. Do not add them to the wallet debit or subtract them again from the wallet credit. Record provider-reported fee and net settlement separately when available.
 - Purchase rule: spendable balance >= final server-calculated service price. For example, $0.91 balance covers a $0.90 service and must proceed directly, leaving $0.01. No funding minimum applies to this purchase.
