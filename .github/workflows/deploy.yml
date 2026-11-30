@@ -24,6 +24,8 @@ jobs:
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
           RELEASE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           RELEASE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RELEASE_EVENT: ${{ github.event.workflow_run.event }}
+          RELEASE_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
           RELEASE_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
           EXPECTED_WORKFLOW_ID: "182845832"
           GH_TOKEN: ${{ github.token }}
@@ -31,6 +33,8 @@ jobs:
           set -euo pipefail
           test "$RELEASE_BRANCH" = main
           test "$RELEASE_CONCLUSION" = success
+          test "$RELEASE_EVENT" = push
+          test "$RELEASE_REPOSITORY" = "$GITHUB_REPOSITORY"
           test "$RELEASE_WORKFLOW_ID" = "$EXPECTED_WORKFLOW_ID"
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "Deploy authorization: CI passed for main@$RELEASE_SHA"
@@ -41,7 +45,7 @@ jobs:
           fi
 
       - name: Deploy tested SHA via SSH
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         env:
           DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
         with:
@@ -92,6 +96,26 @@ jobs:
             printf '%s\n' "$DEPLOY_SHA" > .deployed-sha
             echo "DEPLOYED_SHA=$DEPLOY_SHA"
             echo "Release healthy"
+
+      - name: External read-only production smoke
+        env:
+          PROD_URL: https://vrenum.app
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          response="$(curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-connrefused "$PROD_URL/health")"
+          echo "$response"
+          python - "$response" <<'PY'
+          import json
+          import sys
+
+          payload = json.loads(sys.argv[1])
+          if payload.get("status") != "healthy":
+              raise SystemExit(f"Production health is not healthy: {payload!r}")
+          PY
+          curl --fail --silent --show-error --retry 5 --retry-delay 4 "$PROD_URL/" >/dev/null
+          echo "Public read-only smoke passed for CI-tested SHA $RELEASE_SHA."
 
       - name: Deployment summary
         if: always()
