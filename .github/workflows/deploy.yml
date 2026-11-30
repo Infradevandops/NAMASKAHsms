@@ -21,9 +21,7 @@ jobs:
     if: >-
       ${{ github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.head_branch == 'main' &&
-          github.event.workflow_run.event == 'push' &&
-          github.event.workflow_run.name == 'CI - Minimal & Reliable' &&
-          github.event.workflow_run.head_sha != '' }}
+              github.event.workflow_run.head_sha != '' }}
     steps:
       - name: Validate release identity
         env:
@@ -36,6 +34,11 @@ jobs:
           test "$RELEASE_CONCLUSION" = success
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "Deploy authorization: CI passed for main@$RELEASE_SHA"
+          CURRENT_MAIN_SHA="$(gh api repos/Infradevandops/NAMASKAHsms/commits/main --jq .sha)"
+          if [ "$CURRENT_MAIN_SHA" != "$RELEASE_SHA" ]; then
+            echo "::error::Refusing stale release $RELEASE_SHA; current main is $CURRENT_MAIN_SHA"
+            exit 1
+          fi
 
       - name: Deploy tested SHA via SSH
         uses: appleboy/ssh-action@v1.0.3
