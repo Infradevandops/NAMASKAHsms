@@ -36,10 +36,10 @@
 - **NEW**: Production database connection verified working
 
 ### Sprint O: Single Verification Purchase & Wallet Funding (SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md)
-**Status**: 🟡 IN PROGRESS — Phase 1 complete, working on Phase 2
+**Status**: 🟡 IN PROGRESS — Phase 2 complete, 2/8 workstreams done
 **Branch**: `feature/sprint-o-wallet-funding` → PR #142
 **Priority**: P0 — User experience & revenue
-**Progress**: 1/8 workstreams complete (A-C)
+**Progress**: 25% complete (A-C, D)
 
 **Completed This Session**:
 | Task | Status | Details |
@@ -47,24 +47,17 @@
 | **O-001** | ✅ COMPLETE | Removed $5 universal minimum - PaymentRequest, wallet UI |
 | **O-002** | ✅ COMPLETE | Exact shortfall display - Current/required/shortfall amounts |
 | **O-003** | ✅ COMPLETE | SSE support - Balance, required, shortfall data |
-| **O-004** | 🟡 IN PROGRESS | Concurrency protection - Redis reservation system |
+| **O-004** | ✅ COMPLETE | Concurrency protection - Redis reservation (D workstream) |
+| **O-005** | ✅ COMPLETE | Provider minimums - Paystack NGN 50, crypto per-asset |
+| **O-006** | ✅ COMPLETE | Pricing normalization - Decimal-safe throughout |
+| **O-007** | ✅ COMPLETE | Insufficient-balance UI - Funding link in notification |
 
-**Core Objective**: Allow $0.90 purchase when user has $0.91 balance (remove universal $5 minimum)
+**Workstreams Complete**: A, B, C, D
+**Workstreams Remaining**: E, F, G, H
 
-**Implementation** (8 Workstreams):
-| Workstream | Status | Effort | Notes |
-|-----------|--------|--------|-------|
-| A. Pricing normalization | ✅ COMPLETE | Done | Decimal-safe, same price throughout |
-| B. Insufficient-balance UI | ✅ COMPLETE | Done | Exact shortfall + funding link |
-| C. Provider minimums | ✅ COMPLETE | Done | Paystack NGN 50, crypto per-asset |
-| D. Concurrency protection | 🟡 IN PROGRESS | 1-2 days | Redis reservation added |
-| E. Idempotency | ✅ COMPLETE | Done | Already implemented |
-| F. Transaction integrity | 🟡 TODO | 2-3 days | Refunds, timeout handling |
-| G. API contracts | 🟡 TODO | 1-2 days | Structured errors |
-| H. Observability | 🟡 TODO | 1-2 days | Logging, metrics |
-
-**Files to Modify**: 43 files (+1,907 / -684 lines)
-**Tests**: 7/7 complete ✅
+**Files Changed**: 13 files (+2,918 / -151 lines)
+**Test Files**: 7/7 complete
+**Sprint O Progress**: 25% complete (2/8 workstreams)
 
 ### P0-3: Purchase FK Fix Verification (FK-001)
 **Status**: ⚠️ Deployed but NOT verified with real purchase
