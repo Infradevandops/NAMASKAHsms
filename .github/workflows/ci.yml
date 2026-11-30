@@ -1,4 +1,4 @@
-name: CI - Minimal & Reliable
+name: CI Gate
 
 on:
   push:
