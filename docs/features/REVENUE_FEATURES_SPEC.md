@@ -289,11 +289,14 @@ At 1.8× markup, provider cost is ~$1.46 per $2.63 SMS. Margin is $1.17 (44.5%).
 - Net: platform still earns $50 − $1.39 = $48.61 on a $50 deposit. Margin drops from 44.5% to 41.8%.
 - Well within acceptable range. The increased deposit size more than compensates.
 
-### Paystack fee impact
-Paystack charges 1.5% + ₦100 (~$0.07) per transaction.
-- 5 × $10 deposits = 5 × $0.22 fee = **$1.10 in fees**
-- 1 × $50 deposit = 1 × $0.82 fee = **$0.82 in fees**
-- Bulk discount saves $0.28 in fees per $50 while giving user $2.50 in value — net positive.
+### Payment-provider fee impact (planning model only)
+
+Do not hardcode a Paystack fee into the wallet deposit amount or add a NAMASKAH transfer/processing surcharge. Paystack calculates and applies fees under the merchant's configured fee-bearer and settlement arrangement. Current published Nigeria pricing includes 1.5% + NGN 100 for local transactions, with the NGN 100 component waived below NGN 2,500 and local fees capped at NGN 2,000; international card pricing differs. These terms can change and are not a substitute for the live merchant dashboard or transaction response.
+
+- Any fee comparison in this section is an illustrative merchant-cost estimate, not a fee charged by NAMASKAH to the customer.
+- Do not assume the exact fee for a particular deposit without identifying the payment currency, channel, and fee-bearer setting.
+- Where the provider exposes gross charge, fee, and net settlement, store those separately. Credit the wallet with the verified intended deposit amount; never subtract the provider fee again from wallet credit.
+- Do not treat a bulk-deposit bonus or transaction-fee saving as justification for a universal minimum deposit. The minimum must follow the active provider route.
 
 ### Implementation
 
