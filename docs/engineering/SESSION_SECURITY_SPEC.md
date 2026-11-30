@@ -116,7 +116,7 @@ session-security:
         pip install -r requirements/requirements-test.txt --prefer-binary
     - name: Initialize test database
       env:
-        DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
+        DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}
         PGPASSWORD: test_password
       run: |
         until pg_isready -h localhost -p 5432 -U postgres; do sleep 2; done
@@ -125,7 +125,7 @@ session-security:
         alembic upgrade head
     - name: Run session security tests
       env:
-        DATABASE_URL: postgresql://postgres:test_password@localhost:5432/vrenum_test
+        DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}
         REDIS_URL: redis://localhost:6379/0
         SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
         JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
