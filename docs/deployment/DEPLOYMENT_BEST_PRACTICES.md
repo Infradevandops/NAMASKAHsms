@@ -52,7 +52,7 @@ Type=notify
 User=vrenum
 WorkingDirectory=/opt/vrenum
 Environment="ENVIRONMENT=production"
-Environment="DATABASE_URL=postgresql://user:pass@localhost/vrenum"
+EnvironmentFile=/etc/vrenum/vrenum.env
 Environment="REDIS_URL=redis://localhost:6379/0"
 EnvironmentFile=/etc/vrenum/.env.production
 ExecStart=/opt/vrenum/.venv/bin/gunicorn main:app \
