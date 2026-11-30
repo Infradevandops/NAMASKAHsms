@@ -1,6 +1,7 @@
 """Balance management service with dual-mode support."""
 
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -100,18 +101,28 @@ class BalanceService:
             }
         """
         balance_info = await BalanceService.get_user_balance(user_id, db)
-        current_balance = balance_info["balance"]
-        sufficient = current_balance >= required_amount
+        cent = Decimal("0.01")
+        current_decimal = Decimal(str(balance_info["balance"])).quantize(
+            cent, rounding=ROUND_HALF_UP
+        )
+        required_decimal = Decimal(str(required_amount)).quantize(
+            cent, rounding=ROUND_HALF_UP
+        )
+        sufficient = current_decimal >= required_decimal
 
         result = {
             "sufficient": sufficient,
-            "current_balance": current_balance,
-            "required": required_amount,
+            "current_balance": float(current_decimal),
+            "required": float(required_decimal),
             "source": balance_info["source"],
         }
 
         if not sufficient:
-            result["shortfall"] = required_amount - current_balance
+            result["shortfall"] = float(
+                (required_decimal - current_decimal).quantize(
+                    cent, rounding=ROUND_HALF_UP
+                )
+            )
 
         return result
 
@@ -137,7 +148,12 @@ class BalanceService:
         from app.services.verification_status_service import mark_verification_failed
 
         # Check sufficient balance
-        if float(user.credits) < cost:
+        cent = Decimal("0.01")
+        current_credits = Decimal(str(user.credits or 0)).quantize(
+            cent, rounding=ROUND_HALF_UP
+        )
+        debit_amount = Decimal(str(cost)).quantize(cent, rounding=ROUND_HALF_UP)
+        if current_credits < debit_amount:
             await mark_verification_failed(
                 db,
                 verification,
@@ -149,7 +165,7 @@ class BalanceService:
 
         try:
             # Update user credits
-            user.credits -= type(user.credits)(cost)
+            user.credits = current_credits - debit_amount
             new_balance = float(user.credits)
 
             # 1. Create BalanceTransaction (for accounting)
