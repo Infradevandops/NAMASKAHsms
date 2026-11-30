@@ -12,7 +12,7 @@
 
 Ensure a user can purchase one verification phone number directly from the service-selection UI whenever their available wallet balance is greater than or equal to the actual server-calculated price of that verification.
 
-The wallet's **$5.00 minimum deposit is a funding rule only**. It must never be treated as a minimum wallet balance, minimum purchase amount, or minimum amount required to initiate a verification.
+The wallet has **no universal platform-imposed $5.00 minimum deposit**. Each funding rail must use the minimum actually supported by the selected provider, currency, channel, and merchant account. That provider minimum applies only to a deposit; it must never be treated as a minimum wallet balance, minimum purchase amount, or minimum amount required to initiate a verification.
 
 Example: if a service costs **$0.90** and the user's wallet balance is **$0.91**, the purchase must proceed directly. The user must not be redirected to the wallet or asked to deposit $5.00.
 
@@ -34,7 +34,7 @@ Current behaviour observed:
 1. `BalanceService.check_sufficient_balance()` compares the current balance with the required amount. Its core comparison is correct.
 2. The purchase endpoints return HTTP 402 or emit an SSE `insufficient_balance` event when the actual calculated purchase price exceeds the available balance.
 3. The streaming frontend currently displays a generic insufficient-balance toast. It does not provide a contextual recovery action or a deliberate return-to-purchase flow.
-4. The payment methods endpoint advertises `min_amount: 5.0`, and the wallet UI displays a $5 minimum. The payment initialization path must be verified to enforce this server-side for every supported funding method.
+4. The current Paystack methods endpoint and `PaymentInitialize` schema hardcode a $5 USD minimum, while the Paystack service converts USD to NGN and sends an NGN charge. This is not aligned to Paystack's published NGN collection minimum (NGN 50) and must be replaced by a currency/channel-aware provider minimum confirmed for the merchant account. The current crypto intent endpoint has no equivalent server-side minimum. No Flutterwave integration was found in the inspected application paths.
 5. The regular-user balance check and later debit are separate operations. Concurrent requests need protection against spending the same available balance more than once.
 6. Existing tests do not establish the required purchase-price/balance boundary behaviour or the complete deposit-minimum contract.
 
@@ -65,15 +65,31 @@ Examples:
 | $0.00 | $0.90 | Reject and offer funding |
 | $5.00 | $0.90 | Allow; do not require another deposit |
 
-### 3.2 Wallet funding eligibility
+### 3.2 Wallet funding eligibility — provider minimums, not a universal $5 floor
 
-- Keep the minimum deposit at **$5.00** for every applicable payment method unless an existing documented provider or business rule requires a different method-specific minimum.
-- Enforce the minimum on the server at payment/settlement initialization. Frontend placeholders, presets, and payment-method metadata are not enforcement.
-- Reject amounts below $5.00 with a clear validation response before creating a payment intent or redirecting to a payment provider.
-- Accept exactly $5.00.
-- Validate finite, positive amounts and sensible precision; reject NaN, infinity, zero, negative, malformed, and excessive-precision values.
-- Ensure the amount credited after verified settlement is the verified amount, not an untrusted client-supplied amount.
-- Do not change payment-provider currency conversion, fees, or settlement semantics without tracing and documenting them.
+- Remove the assumption that every user must deposit at least $5.00. The accepted minimum is determined by the selected funding rail, provider, currency, channel, merchant account configuration, and any applicable provider/account limits.
+- Mirror the provider's **minimum collection/charge amount** for the exact payment route. Do not confuse collection minimums (a customer paying the platform) with payout/transfer minimums (the platform sending money out).
+- Paystack's current published supported-currency documentation lists a transaction minimum of **NGN 50** for NGN and **USD 2.00** for USD (USD is available in Nigeria and Kenya, subject to account/market enablement). The current NAMASKAH Paystack service sends `currency: NGN` and converts the entered USD credit amount using `settings.ngn_usd_rate`; therefore the relevant published reference for the existing route is the NGN minimum, not the USD minimum. Confirm the live Paystack dashboard, enabled channels, account tier, and current provider response before setting production configuration. Do not infer that the USD route is available merely because Paystack documents it.
+- Paystack payout/transfer minimums are a separate API operation and must not be used as the customer collection minimum unless the product is actually initiating a payout.
+- Flutterwave is **not currently integrated in the inspected repository**. If it is added later, use its own country/currency/channel collection minimum and account-specific limits. Its published Nigeria bank-transfer collection minimum and payout minimum are different concepts; never copy a payout minimum into a wallet top-up rule.
+- The crypto intent path (BTC/ETH/SOL/LTC) is a separate manually reviewed settlement flow. It currently accepts any positive `amount_usd` at the endpoint and has no authoritative provider minimum in code. Define a configurable minimum per asset/network and operational settlement policy only after validating the configured address, network fee/dust rules, confirmation policy, and minimum credit value. Do not blindly inherit a card or bank-transfer minimum.
+- Enforce each resolved minimum server-side before creating a Paystack checkout or crypto pending intent. Frontend placeholders, presets, and methods metadata are display only and must match the server rule.
+- Return structured validation metadata including method, currency, minimum amount, and amount submitted. Do not leak provider secrets or internal account configuration.
+- Validate finite positive amounts, currency precision/minor units, supported currency, upper bounds, and conversion rounding. Reject NaN, infinity, zero, negative, malformed, and unsupported-precision values.
+- Credit only the verified wallet-credit amount associated with the settled intent. Provider fees must not be added as a NAMASKAH surcharge or deducted again from the wallet credit. Paystack/Flutterwave own the calculation and collection/settlement of their fees according to the merchant configuration; if the provider exposes a fee/settlement amount, record it for reconciliation rather than inventing a client-side fee.
+- Do not silently change provider currency conversion, fee-bearer configuration, or settlement semantics. Keep the amount requested, amount charged, provider fee, settlement amount, and wallet credit as distinct auditable values where the provider exposes them.
+
+#### Provider reference snapshot (verify before production rollout)
+
+| Route | Published provider minimum | Applicability to this repository |
+|---|---:|---|
+| Paystack collection, NGN | NGN 50 | Relevant published reference: current code initializes NGN charges |
+| Paystack collection, USD | USD 2.00 | Only if USD charging is enabled for this merchant/account; not the current service payload |
+| Flutterwave collection, Nigeria bank transfer | NGN 0.10 | Reference only; Flutterwave is not integrated |
+| Flutterwave payout, Nigeria | NGN 100 | Not a wallet collection minimum; payout only |
+| Crypto | No single universal value | Must be configured per asset/network and confirmed operationally |
+
+Provider minimums and fees can change or vary by account/channel. Treat provider documentation and the live merchant dashboard/API response as the source of truth, not this table as a permanent hardcoded configuration.
 
 ## 4. Implementation work
 
@@ -98,7 +114,7 @@ Examples:
    - Final server-calculated purchase price.
    - Available wallet balance.
    - Exact shortfall.
-   - Wallet minimum deposit ($5.00).
+   - The selected funding method's actual provider minimum, currency, and amount needed to cover the shortfall (if known).
 3. Provide a clear action to open the wallet funding flow/page.
 4. Preserve the user's purchase context safely across navigation or payment-provider return:
    - Service identifier and display label.
@@ -116,18 +132,20 @@ Examples:
 
 **Acceptance:** A user with $0.89 attempting a $0.90 purchase receives a useful shortfall/funding experience and can return to the same service after funding without rebuilding the selection journey.
 
-### Workstream C — Enforce the $5 minimum at every funding entry point
+### Workstream C — Enforce provider-specific minimums at every funding entry point
 
-1. Trace all wallet funding/payment initialization routes and all supported methods, including Paystack and cryptocurrency intent flows if enabled.
-2. Identify the authoritative amount validation point for each method.
-3. Enforce the applicable minimum server-side before creating a provider checkout, payment intent, crypto settlement intent, or pending deposit record.
-4. Keep `GET /api/.../methods` minimum metadata aligned with actual server validation.
-5. Ensure custom amount inputs, presets, API clients, and direct HTTP requests cannot bypass the minimum.
-6. Validate amounts using decimal-safe parsing and the correct currency basis. Do not accidentally compare a converted NGN amount against a USD threshold or vice versa.
-7. Ensure the wallet UI explains that $5 is the minimum **deposit**, not the minimum verification purchase or required wallet balance.
-8. Return consistent, structured validation errors that the frontend can render without guessing from message strings.
+1. Trace every wallet funding route and supported method: Paystack card/Checkout channels, crypto intents, and any compatibility/legacy endpoints.
+2. Record the actual provider request currency and amount units. The inspected Paystack service currently sends NGN minor units after USD→NGN conversion; do not validate that request against a USD minimum.
+3. Establish a provider-specific minimum configuration keyed by provider + market + currency + collection channel (and asset/network for crypto). Seed values from current official provider documentation, then verify merchant-dashboard/account enablement and actual provider validation responses.
+4. Do not add Flutterwave as an available method in documentation or UI until a real integration, credentials/configuration, server-side initialization, webhook verification, settlement reconciliation, and tests exist.
+5. Enforce the resolved minimum server-side before creating checkout/payment/crypto intent records. Ensure all aliases and legacy endpoints call the same validation service.
+6. Keep `GET /api/.../methods` metadata and wallet UI minimum labels/presets synchronized with the server-resolved rule. If the minimum cannot be resolved safely, fail closed with a clear method-unavailable/configuration response rather than inventing a value.
+7. Ensure custom amount inputs and direct HTTP requests cannot bypass validation. The user must not pay an additional NAMASKAH-created transfer or processing surcharge.
+8. Treat provider fees as provider-owned. Do not subtract them a second time from the wallet credit or add them to the requested deposit unless the provider's configured fee-bearer model explicitly charges the customer and the provider returns that amount. Persist provider-reported charged/fee/net-settlement fields separately when available.
+9. Validate decimal precision in the target currency's minor units, supported currency, finite positive amounts, conversion rounding, and upper bounds.
+10. Return structured errors containing method, currency, minimum, and submitted amount.
 
-**Acceptance:** $4.99 is rejected by the server; exactly $5.00 is accepted; a $0.90 verification purchase is unaffected by this rule.
+**Acceptance:** The server rejects an amount below the selected provider/currency/channel minimum and accepts the exact minimum. The current Paystack NGN path uses the verified NGN collection minimum for its NGN request; crypto uses its configured asset/network policy; no universal $5 rule remains. Flutterwave is documented as not integrated until implemented. A $0.90 verification purchase is unaffected.
 
 ### Workstream D — Protect balances against concurrent purchases
 
@@ -247,7 +265,7 @@ Use a test account and a controlled provider/test environment. Do not use real p
 2. Verify the resulting debit is exactly $0.90 and the remaining balance is $0.01.
 3. Repeat with balance exactly $0.90. Confirm success and a zero remaining balance.
 4. Repeat with balance $0.89. Confirm no provider purchase is initiated, and the user receives the contextual insufficient-balance recovery.
-5. Follow the funding action. Confirm a $4.99 deposit is rejected and $5.00 is accepted by server validation.
+5. Follow the funding action. Confirm a deposit below the selected provider/currency/channel minimum is rejected and the exact configured minimum is accepted. For the current Paystack NGN route, verify the NGN amount sent to Paystack rather than comparing a USD input to an NGN threshold. Confirm crypto uses its own configured policy.
 6. Complete a test funding flow. Return to the same selected service. Confirm the price and stock are refreshed and the user explicitly confirms the purchase.
 7. Change the service price during the recovery interval. Confirm the user is asked to review/accept the new price.
 8. Trigger concurrent purchase attempts and duplicate retries. Confirm no overspending, duplicate number acquisition, or duplicate debit.
@@ -258,8 +276,8 @@ Use a test account and a controlled provider/test environment. Do not use real p
 - Implement the smallest coherent change that secures the full financial lifecycle; avoid unrelated UI redesign or broad billing refactors.
 - Trace existing services, models, migrations, API routes, and background recovery mechanisms before adding new abstractions.
 - Reuse established ledger, refund, payment, and verification patterns where they are sound.
-- Do not silently weaken the $5 deposit minimum.
-- Do not apply the $5 deposit minimum to purchases.
+- Do not invent, globally hardcode, or silently override provider minimums.
+- Do not apply any deposit minimum to verification purchases.
 - Do not bypass price-change protections, provider availability checks, fraud/rate limits, or existing entitlement rules.
 - Do not mark a test as passed unless it was actually run and its result recorded.
 - If CI/runtime limits block tests, record the exact blocked checks as **Not tested / blocked**, continue with feasible static checks, and do not claim full verification.
@@ -274,8 +292,10 @@ Use a test account and a controlled provider/test environment. Do not use real p
 - [ ] Insufficient-balance recovery clearly explains the shortfall and offers wallet funding.
 - [ ] The selected service context survives funding navigation safely and is revalidated on return.
 - [ ] The user explicitly confirms the refreshed purchase after funding.
-- [ ] $5.00 minimum deposit is enforced server-side across applicable funding methods.
-- [ ] The $5 deposit rule is not used as a purchase eligibility rule.
+- [ ] Provider-specific minimums are enforced server-side for each supported funding rail, currency, and channel.
+- [ ] No universal $5 deposit rule is applied; provider minimums are never used as purchase eligibility rules.
+- [ ] No Flutterwave capability is claimed until an actual integration is present and verified.
+- [ ] No NAMASKAH-added payment/transfer fee is charged; provider-reported fees and net settlement are handled as separate reconciliation values.
 - [ ] Concurrent purchase attempts cannot overspend the wallet.
 - [ ] Purchase and payment initiation are idempotent.
 - [ ] Provider failures, timeouts, refunds, and reservation releases reconcile safely.
@@ -290,7 +310,7 @@ Use a test account and a controlled provider/test environment. Do not use real p
 2. Add/confirm monetary validation and boundary tests before changing behaviour.
 3. Implement atomic wallet reservation/debit and idempotency design.
 4. Align provider purchase, verification persistence, ledger, and refund/reconciliation behaviour.
-5. Enforce the deposit minimum on all server-side funding initialization paths.
+5. Enforce the provider/currency/channel-specific minimum on all server-side funding initialization paths.
 6. Implement structured insufficient-balance recovery and safe purchase-context restoration.
 7. Add integration/frontend tests and run the relevant test suite.
 8. Perform the manual acceptance walkthrough in a controlled environment.
