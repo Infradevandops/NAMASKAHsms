@@ -188,6 +188,17 @@ graph TB
 
 ---
 
+## Wallet Funding and Settlement Rules
+
+- **Paystack is the currently integrated card/Checkout provider.** The inspected service sends NGN charges and converts the requested USD wallet-credit amount using the configured NGN/USD rate. Do not document USD-card collection as active until the backend actually sends a USD transaction and the merchant account has that capability enabled.
+- **There is no global $5 deposit floor.** The intended rule is a server-enforced minimum resolved from provider + market + currency + collection channel + merchant-account settings. Paystack's published reference minimums are NGN 50 for NGN collection and USD 2 for USD collection where available; the active request currency determines which applies.
+- **Crypto deposits (BTC/ETH/SOL/LTC) use a separate pending-intent and admin-review settlement flow.** Their minimum must be configured per asset/network and operational settlement policy, not copied from Paystack.
+- **Flutterwave is not integrated.** It must not appear as an available payment route until its own initialization, webhook verification, settlement, reconciliation, and tests are implemented.
+- **No NAMASKAH-added transfer/processing fee.** Provider-calculated fees are handled by the provider's configured fee-bearer/settlement arrangement and recorded separately where available. They must not be subtracted a second time from the user's wallet credit.
+- **Purchase balance is independent of funding minimums.** If spendable wallet balance covers the final verification price (for example, $0.91 balance for a $0.90 service), purchase proceeds directly.
+
+[Implementation source: Single Verification Purchase and Wallet Funding Task](SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md)
+
 ## 🔄 Data Flow: User Verification Journey
 
 ```mermaid
