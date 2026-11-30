@@ -218,7 +218,11 @@ VRENUM SMS provides a complete SMS verification platform with multi-provider rou
   - 3D Secure support
   - Automatic billing on tier upgrade
   - Webhook handling for payment confirmations
-- **Fee**: Platform collects margin on top of Paystack fees
+- **Current integration**: Paystack Checkout/card collection; the inspected payment service currently submits NGN charges after converting the wallet's USD-denominated deposit amount using `settings.ngn_usd_rate`
+- **Provider fees**: Paystack calculates and applies its own transaction fees under the merchant account's fee-bearer/settlement configuration. NAMASKAH must not add a separate transfer/processing surcharge or deduct the same provider fee again from wallet credit.
+- **Minimum funding**: No universal $5 platform minimum is intended. The server must mirror the actual Paystack collection minimum for the request currency/channel and the merchant account. The current hardcoded $5 schema/UI rule is tracked for correction in [the wallet funding and single-purchase task](../engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md).
+- **API currency note**: The current service sends NGN minor units; a USD card route is not established merely by Paystack supporting USD in selected markets. Confirm account enablement before exposing it.
+- **Other providers**: Flutterwave is not currently integrated in this repository.
 - **API Endpoints**:
   - `POST /api/payments/initialize`
   - `POST /api/payments/verify/{reference}`
