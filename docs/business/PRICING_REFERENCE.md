@@ -375,6 +375,23 @@ ngn_price = usd_price × 1650
 
 ---
 
+## Wallet Funding and Payment-Processing Policy
+
+Wallet funding is separate from the price of an SMS/voice verification.
+
+- **No universal $5 deposit minimum.** Apply the actual minimum supported by the selected payment provider, collection channel, currency, and merchant account. Never convert a provider's NGN minimum into a permanent USD floor using a stale FX rate.
+- **Current Paystack implementation:** the service currently sends NGN charges, converting the requested USD wallet credit with the configured `NGN_USD_RATE`. Paystack's published reference transaction minimum is NGN 50 for NGN collection. Paystack also documents a USD 2.00 minimum in markets/accounts where USD collection is enabled, but the current application request is NGN, not USD.
+- **Crypto:** BTC/ETH/SOL/LTC deposits follow a separate manual settlement-intent path. Minimums must be set per asset/network and operational settlement constraints.
+- **Flutterwave:** not integrated in the current repository; do not advertise it as an available funding method.
+- **Fees:** NAMASKAH does not add a transfer or payment-processing surcharge. Paystack/provider calculates and handles its fee according to the configured fee-bearer and settlement arrangement. Do not reduce wallet credit by the same fee a second time. Keep requested deposit, amount charged, provider fee, net settlement, and wallet credit distinguishable for reconciliation.
+- **Purchase eligibility:** a user can buy whenever spendable wallet balance covers the final service price. A $0.91 balance must cover a $0.90 service regardless of the minimum amount that could be deposited through any payment rail.
+
+Provider references (re-check before production changes): [Paystack supported currencies and transaction minimums](https://paystack.com/docs/v2/api/supported-currencies), [Paystack transaction pricing](https://support.paystack.com/en/articles/2130306).
+
+Implementation source: [Single Verification Purchase and Wallet Funding Task](../engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md).
+
+---
+
 ## 🎯 RECOMMENDED PRICING STRATEGY
 
 ### For Users
