@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 # Autoescaping Jinja environment for HTML templates — EMAIL-022
 _JINJA_HTML_ENV = Environment(autoescape=select_autoescape(["html", "xml"]))
-_JINJA_TEXT_ENV = Environment(autoescape=False)
+_JINJA_TEXT_ENV = Environment(autoescape=False)  # nosec B701 -- plain-text MIME alternative; HTML rendering uses autoescape
 
 # Trusted HTTPS hosts for URL variables
 _TRUSTED_URL_HOSTS = {"vrenum.app", "www.vrenum.app"}
