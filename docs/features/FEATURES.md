@@ -228,6 +228,13 @@ VRENUM SMS provides a complete SMS verification platform with multi-provider rou
   - `POST /api/payments/verify/{reference}`
   - `POST /api/webhook/paystack`
 
+#### Cryptocurrency Wallet Deposits — ⚠️ Implemented, settlement reviewed manually
+- **Assets**: BTC, ETH, SOL, LTC (only when the corresponding deposit address is configured)
+- **Flow**: Create a pending crypto intent, submit transaction details, then admin reviews and approves/cancels settlement
+- **Important limitation**: The current crypto intent endpoint validates a positive amount but does not enforce a configured per-asset/network minimum. The wallet UI's existing $5 hint is not a substitute for server-side validation.
+- **Funding minimum**: Must be defined per asset/network and operational settlement policy; do not inherit Paystack's card/NGN minimum.
+- **Flutterwave**: Not integrated in this repository and must not be presented as an available payment option.
+
 #### Tiered Subscription System — ✅ Stable
 - **Version**: 4.0.0+
 - **Status**: Stable
