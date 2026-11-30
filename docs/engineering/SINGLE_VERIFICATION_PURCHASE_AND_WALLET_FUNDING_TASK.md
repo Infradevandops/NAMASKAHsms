@@ -8,6 +8,23 @@
 
 ---
 
+## CI and production deployment gate
+
+This feature is not complete merely because its local tests pass. Its required test files and the repository-wide green-CI / exact-SHA auto-deployment acceptance criteria are defined in [CI Green-Gate and Safe Automatic Production Deployment Task](CI_GREEN_DEPLOYMENT_GATE_TASK.md).
+
+The purchase/funding implementation must add and pass the dedicated tests listed there, including:
+- `tests/unit/test_purchase_balance_boundaries.py`
+- `tests/unit/test_wallet_funding_minimums.py`
+- `tests/unit/test_payment_fee_accounting.py`
+- `tests/integration/test_single_purchase_wallet_funding.py`
+- `tests/integration/test_wallet_funding_provider_limits.py`
+- `tests/e2e/test_single_verification_purchase.py`
+- `tests/frontend/unit/wallet-funding-recovery.test.js`
+
+All existing payment, balance, wallet, provider settlement, refund, idempotency, verification pricing, integration, and frontend tests enumerated in the CI task must also pass. The change must not be released until the required CI aggregate is green for the exact commit to be deployed.
+
+---
+
 ## 1. Objective
 
 Ensure a user can purchase one verification phone number directly from the service-selection UI whenever their available wallet balance is greater than or equal to the actual server-calculated price of that verification.
