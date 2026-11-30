@@ -3,10 +3,49 @@
 **Repository:** `Infradevandops/NAMASKAHsms`  
 **Target branch:** `main`  
 **Assessment date:** 30 November 2026  
-**Status:** Ready for implementation — assessment and acceptance criteria  
+**Status:** Implementation in progress — CI/deployment gates and funding safeguards pushed; release verification remains open  
 **Related task:** [Single Verification Purchase and Wallet Funding](SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md)
 
 ---
+
+## Implementation status — 30 November 2026
+
+This ledger distinguishes repository changes from checks that have actually passed. A workflow definition being committed is not proof that the workflow is green.
+
+### Implemented in the repository
+
+| Workstream | Implementation now present | Verification state |
+|---|---|---|
+| CI-2 — truthful required checks | Renamed workflow to **CI Gate**; added blocking secrets, quality, dependency audit, frontend, Python, E2E and CodeQL jobs; added aggregate `required-checks`; removed the old failure-swallowing job configuration | Awaiting a complete successful run |
+| CI-3 — test environment | PostgreSQL 15 and Redis 7 services; strict Alembic upgrade/check; pytest timeout plugin pinned; complete supported Python test-directory discovery; pytest output retains exit status with `pipefail` | Awaiting run results and any fixture repairs |
+| Frontend tests | Removed Jest `--passWithNoTests` from required scripts | Awaiting run results |
+| CI-4 — deployment authorization | Deployment now listens only to completed **CI Gate** runs; validates workflow ID `182845832`, main branch, success conclusion and a 40-character SHA; manual dispatch removed; stale SHA is rejected; server checks out the tested SHA rather than `origin/main` | Awaiting a successful CI-to-deploy demonstration |
+| Migration gate | Production `alembic upgrade head` and `alembic check` are strict; migration errors stop deployment | Not yet exercised against production |
+| CI-5 — post-deploy smoke | Replaced purchase/provider-dependent checks with read-only production health and page checks; smoke failure is blocking | Awaiting successful deployment and smoke run |
+| Purchase balance | Balance comparison and debit now normalize USD values to decimal cents; $0.91 against a $0.90 service leaves $0.01 | Unit/integration tests added; awaiting CI |
+| Paystack funding | Removed the universal $5 schema/UI floor; actual rounded NGN minor-unit charge is checked against configurable `PAYSTACK_MIN_COLLECTION_NGN` (default reference: NGN 50) before a pending checkout record is created; methods metadata exposes the computed USD input minimum and NGN charge currency | Tests added; merchant configuration still requires confirmation |
+| Crypto funding | Each BTC/ETH/SOL/LTC rail now requires its own configured `CRYPTO_MINIMUM_USD_*` and address; missing minimum disables that rail; below-minimum requests are rejected before pending intent creation | Unit tests added; production values remain intentionally unset until network/settlement policy is approved |
+
+### New regression tests committed
+
+- `tests/unit/test_purchase_balance_boundaries.py`
+- `tests/unit/test_wallet_funding_minimums.py`
+- `tests/unit/test_payment_fee_accounting.py`
+- `tests/integration/test_single_purchase_wallet_funding.py`
+- `tests/integration/test_wallet_funding_provider_limits.py`
+
+Still required before the purchase/funding P1 can be closed:
+
+- `tests/e2e/test_single_verification_purchase.py`
+- `tests/frontend/unit/wallet-funding-recovery.test.js`
+
+### P1 blockers and constraints still open
+
+1. **CI evidence:** the new workflow has not yet completed a full green run. The known session-revocation/Redis/schema failure must be fixed if it reproduces; do not weaken the 401 assertion.
+2. **Production database credentials:** the previous production deploy failed Neon authentication. The deployment secret/environment must be corrected by the repository/server operator; no credentials are stored in Git.
+3. **Branch ruleset:** ruleset `26335898` is active for `main`, but its current `required_status_checks` list is empty. The available GitHub connection can read this ruleset but cannot write repository rulesets. Add `CI Gate / required-checks` as a required check in repository settings and verify it.
+4. **Rollback:** automatic rollback is not enabled. Production migration compatibility has not been demonstrated; reverting application code after a potentially incompatible schema migration is unsafe. Use backward-compatible expand/contract migrations, record a known-good SHA, then implement and rehearse rollback before claiming CI-5 complete.
+5. **Release proof:** no production deployment or post-deploy smoke is claimed from these commits. The exact-SHA deployment must be exercised only after CI is green and the Neon secret is corrected.
 
 ## 1. Objective
 
@@ -179,6 +218,9 @@ The following existing tests must be included in the blocking CI suite and revie
 - `tests/unit/test_verification_flow.py`
 - `tests/unit/test_tier_402_standardization.py`
 - `tests/unit/test_transaction_service.py`
+- `tests/unit/test_purchase_balance_boundaries.py`
+- `tests/unit/test_wallet_funding_minimums.py`
+- `tests/unit/test_payment_fee_accounting.py`
 
 ### Existing integration tests
 
@@ -192,6 +234,8 @@ The following existing tests must be included in the blocking CI suite and revie
 - `tests/integration/test_user_journey.py`
 - `tests/integration/test_database_operations.py`
 - `tests/integration/test_redis_operations.py`
+- `tests/integration/test_single_purchase_wallet_funding.py`
+- `tests/integration/test_wallet_funding_provider_limits.py`
 
 ### Existing browser/frontend tests
 
@@ -389,14 +433,14 @@ The current assessment could not verify that required status checks are configur
 
 ### CI correctness
 
-- [ ] No required job has `continue-on-error: true`.
+- [x] Required CI, CodeQL and post-deploy smoke jobs no longer use `continue-on-error: true`.
 - [ ] No required command suppresses failure with `|| true`, `--exit-code 0`, `|| echo`, or a success fallback.
 - [ ] Any required test failure makes the aggregate CI check fail.
 - [ ] Any required job that is skipped unexpectedly prevents the aggregate gate from passing.
 - [ ] All listed existing and new payment/purchase test files run in CI.
 - [ ] Full supported Python unit/API/security/integration/smoke suites run and pass.
 - [ ] Release-critical E2E and frontend unit suites run and pass; Jest cannot pass with zero discovered tests.
-- [ ] Pytest timeout configuration is backed by an installed, pinned plugin or removed; no unknown pytest config warnings remain.
+- [x] Pytest timeout configuration is backed by an installed, pinned `pytest-timeout` plugin; absence of runtime warning still requires run evidence.
 - [ ] Migrations run and schema checks pass without ignored errors.
 - [ ] Secret scan, code quality, dependency audit and CodeQL/security gates pass.
 - [ ] Test and coverage reports are uploaded without hiding the originating exit code.
@@ -404,14 +448,14 @@ The current assessment could not verify that required status checks are configur
 ### Deployment correctness
 
 - [ ] A failed, cancelled, skipped, pending, or missing CI run cannot deploy.
-- [ ] Manual deployment cannot bypass the exact-SHA successful-CI verification.
+- [x] Manual deployment trigger removed; the only deployment trigger is the designated completed CI workflow.
 - [ ] Deployment validates the CI workflow ID, main branch, successful conclusion and tested SHA.
-- [ ] Server deploys the exact tested SHA, never a moving `origin/main` pointer.
+- [x] Deployment script checks out the exact tested SHA, never a moving `origin/main` pointer.
 - [ ] Stale deployment runs cannot overwrite a newer approved release.
-- [ ] Production migration failure stops deployment.
+- [x] Production migration upgrade/check failures stop deployment.
 - [ ] Application readiness must pass before deployment is marked successful.
 - [ ] Post-deploy smoke failure makes the release fail and triggers the defined rollback/incident path.
-- [ ] Smoke tests cannot charge users, spend wallet credits, buy numbers, or mutate production financial data.
+- [x] Post-deploy smoke is read-only and does not charge, debit, purchase, refund or mutate production financial data.
 - [ ] Deployed SHA, health result, smoke result and workflow URLs are recorded.
 
 ### Business behaviour and regression safety
