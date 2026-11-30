@@ -172,10 +172,10 @@ class BalanceService:
             balance_tx = BalanceTransaction(
                 id=str(uuid.uuid4()),
                 user_id=user.id,
-                amount=-abs(cost),
+                amount=-debit_amount,
                 type=TransactionType.DEBIT,
                 description=f"SMS: {service_name} ({country_code})",
-                balance_after=new_balance,
+                balance_after=user.credits,
                 created_at=datetime.now(timezone.utc),
             )
             db.add(balance_tx)
@@ -184,7 +184,7 @@ class BalanceService:
             transaction = Transaction(
                 id=str(uuid.uuid4()),
                 user_id=user.id,
-                amount=-abs(cost),
+                amount=-debit_amount,
                 type="sms_purchase",
                 description=f"SMS verification for {service_name}",
                 service=service_name,
