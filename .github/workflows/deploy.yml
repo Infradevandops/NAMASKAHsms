@@ -1,57 +1,99 @@
 name: Deploy to Production
 
-# Only deploy when CI passes — never on a failing push
 on:
   workflow_run:
     workflows: ["CI - Minimal & Reliable"]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   deploy:
-    name: Deploy to Linux VM
+    name: Deploy exact CI-tested commit
     runs-on: ubuntu-latest
-    # Hard gate: skip entirely if CI did not pass
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
-
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.name == 'CI - Minimal & Reliable' &&
+          github.event.workflow_run.head_sha != '' }}
     steps:
-      - name: Deploy via SSH
+      - name: Validate release identity
+        env:
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+          RELEASE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RELEASE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_BRANCH" = main
+          test "$RELEASE_CONCLUSION" = success
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "Deploy authorization: CI passed for main@$RELEASE_SHA"
+
+      - name: Deploy tested SHA via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: DEPLOY_SHA
+          command_timeout: 40m
           script: |
-            set -e
+            set -euo pipefail
             cd ~/vrenum
-            git fetch origin main
-            git reset --hard origin/main
+            case "$DEPLOY_SHA" in
+              (*[!0-9a-f]*|'') echo "Invalid deployment SHA"; exit 1 ;;
+            esac
+            test "${#DEPLOY_SHA}" -eq 40
 
-            # Validate no pending migrations before rebuilding
-            echo "🔍 Checking migration state..."
-            docker compose run --rm app alembic check 2>/dev/null && echo "✅ Migrations up to date" || echo "⚠️ Pending migrations detected — will apply on startup"
+            git fetch --no-tags origin "$DEPLOY_SHA"
+            git cat-file -e "$DEPLOY_SHA^{commit}"
+            git checkout --detach "$DEPLOY_SHA"
+            test "$(git rev-parse HEAD)" = "$DEPLOY_SHA"
+            echo "Building tested release $DEPLOY_SHA"
 
-            docker compose up -d --build --force-recreate
-            echo "⏳ Waiting for app to be healthy..."
-            for i in $(seq 1 40); do
-              STATUS=$(curl -fs http://localhost:8000/health 2>/dev/null || echo "")
-              if echo "$STATUS" | grep -q '"status":"healthy"'; then
-                echo "✅ Deploy complete and healthy (attempt $i)"
-                exit 0
+            docker compose build app
+            echo "Applying database migrations (strict)"
+            docker compose run --rm app alembic upgrade head
+            docker compose run --rm app alembic check
+
+            docker compose up -d --force-recreate
+            echo "Waiting for application health"
+            healthy=0
+            for attempt in $(seq 1 40); do
+              status="$(curl -fsS http://localhost:8000/health 2>/dev/null || true)"
+              if echo "$status" | grep -q '"status"[[:space:]]*:[[:space:]]*"healthy"'; then
+                healthy=1
+                break
               fi
-              echo "Attempt $i/40 — retrying in 15s... ($STATUS)"
+              echo "Health attempt $attempt/40: $status"
               sleep 15
             done
-            echo "❌ App did not become healthy after 10 minutes"
-            docker compose logs --tail=50
-            exit 1
-          command_timeout: 30m
 
-      - name: Purge Cloudflare cache
-        if: success()
+            if [ "$healthy" -ne 1 ]; then
+              docker compose logs --tail=100
+              echo "Release $DEPLOY_SHA failed readiness. Do not mark it deployed."
+              echo "Automatic rollback is intentionally not attempted: schema rollback compatibility has not been proven."
+              exit 1
+            fi
+
+            printf '%s\n' "$DEPLOY_SHA" > .deployed-sha
+            echo "DEPLOYED_SHA=$DEPLOY_SHA"
+            echo "Release healthy"
+
+      - name: Deployment summary
+        if: always()
+        env:
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          # GH Actions runners are blocked from api.cloudflare.com
-          # Static assets use ?v={{ app_version }} cache busters on every deploy
-          echo "ℹ️ CF auto-purge skipped (runner network restriction). Static assets use ?v= cache busters."
-          echo "✅ Deploy complete. New JS/CSS will be served via versioned URLs."
+          echo "CI-tested release SHA: $RELEASE_SHA"
+          echo "See the SSH deployment output for migration and health evidence."
