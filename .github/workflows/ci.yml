@@ -170,7 +170,6 @@ jobs:
   e2e-tests:
     name: Release-Critical E2E Tests
     runs-on: ubuntu-22.04
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     services:
       postgres:
         image: postgres:15
@@ -289,6 +288,4 @@ jobs:
           for result in "$SECRETS" "$QUALITY" "$DEPENDENCIES" "$FRONTEND" "$PYTHON" "$CODEQL"; do
             test "$result" = success || { echo "Required CI job did not succeed: $result"; exit 1; }
           done
-          if [ "$EVENT_NAME" = push ] && [ "$REF" = refs/heads/main ]; then
-            test "$E2E" = success || { echo "Main-branch E2E job did not succeed: $E2E"; exit 1; }
-          fi
+          test "$E2E" = success || { echo "Required E2E job did not succeed: $E2E"; exit 1; }
