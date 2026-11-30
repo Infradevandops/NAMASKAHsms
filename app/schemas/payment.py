@@ -1,6 +1,7 @@
 """Payment and wallet request/response schemas."""
 
 from datetime import datetime
+import math
 from typing import Any, Dict, List, Optional
 
 from app.core.pydantic_compat import BaseModel, Field, field_validator
@@ -9,23 +10,27 @@ from app.core.pydantic_compat import BaseModel, Field, field_validator
 class AddCreditsRequest(BaseModel):
     """Schema for adding credits request."""
 
-    amount: float = Field(..., gt=0, description="Amount to add (minimum $5)")
+    amount: float = Field(..., gt=0, description="Amount to add; provider minimums are validated server-side")
 
     @field_validator("amount", mode="before")
     @classmethod
     def validate_amount(cls, v):
-        if v < 5.0:
-            raise ValueError("Minimum amount is $5")
-        if v > 10000.0:
+        try:
+            value = float(v)
+        except (TypeError, ValueError):
+            raise ValueError("Amount must be a valid number")
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError("Amount must be a finite positive number")
+        if value > 10000.0:
             raise ValueError("Maximum amount is $10,000")
-        return v
+        return value
 
 
 class PaymentInitialize(BaseModel):
     """Schema for payment initialization. Accepts both 'amount_usd' and 'amount'."""
 
     amount_usd: Optional[float] = Field(
-        None, gt=0, description="Amount in USD (minimum $5)"
+        None, gt=0, description="Wallet credit amount in USD; provider minimum is validated against the actual NGN charge"
     )
     amount: Optional[float] = Field(None, gt=0, description="Alias for amount_usd")
     payment_method: str = Field(default="paystack", description="Payment method")
@@ -42,10 +47,23 @@ class PaymentInitialize(BaseModel):
             self.amount_usd = self.amount
         if self.amount_usd is None:
             raise ValueError("amount_usd is required")
-        if self.amount_usd < 5.0:
-            raise ValueError("Minimum payment amount is $5 USD")
+        if not math.isfinite(float(self.amount_usd)) or self.amount_usd <= 0:
+            raise ValueError("Payment amount must be a finite positive number")
         if self.amount_usd > 10000.0:
             raise ValueError("Maximum payment amount is $10,000 USD")
+
+    @field_validator("amount_usd", "amount", mode="before")
+    @classmethod
+    def validate_finite_amount(cls, value):
+        if value is None:
+            return value
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError):
+            raise ValueError("Payment amount must be a valid number")
+        if not math.isfinite(numeric):
+            raise ValueError("Payment amount must be finite")
+        return value
 
     @field_validator("payment_method", mode="before")
     @classmethod
