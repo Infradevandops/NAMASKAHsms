@@ -4,11 +4,12 @@ Handles transaction intents, crypto confirmations, and high-density wallet analy
 """
 
 from datetime import datetime, timezone
+import math
 from typing import Any, Dict, Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -28,8 +29,19 @@ router = APIRouter()
 class CryptoIntentRequest(BaseModel):
     amount_usd: float = Field(..., gt=0)
     currency: str = Field(..., pattern="^(btc|eth|sol|ltc)$")
-    crypto_amount: float
+    crypto_amount: float = Field(..., gt=0)
     address: str
+
+    @field_validator("amount_usd", "crypto_amount", mode="before")
+    @classmethod
+    def validate_finite_amounts(cls, value):
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError):
+            raise ValueError("Amounts must be valid numbers")
+        if not math.isfinite(numeric) or numeric <= 0:
+            raise ValueError("Amounts must be finite positive numbers")
+        return value
 
 
 class CryptoConfirmRequest(BaseModel):
@@ -46,13 +58,32 @@ async def get_crypto_addresses(user_id: str = Depends(get_current_user_id)):
         "sol_address": settings.effective_sol_address,
         "ltc_address": settings.effective_ltc_address,
     }
-    # Only expose addresses that are actually configured
-    configured = {k: v for k, v in addresses.items() if v}
+    minimums = {
+        "btc": settings.crypto_minimum_usd_btc,
+        "eth": settings.crypto_minimum_usd_eth,
+        "sol": settings.crypto_minimum_usd_sol,
+        "ltc": settings.crypto_minimum_usd_ltc,
+    }
+    # An asset is available only when both its deposit address and its
+    # independently approved per-asset/network minimum are configured.
+    configured = {}
+    configured_minimums = {}
+    for asset, address in (
+        ("btc", addresses["btc_address"]),
+        ("eth", addresses["eth_address"]),
+        ("sol", addresses["sol_address"]),
+        ("ltc", addresses["ltc_address"]),
+    ):
+        minimum = minimums[asset]
+        if address and minimum is not None and math.isfinite(float(minimum)) and float(minimum) > 0:
+            configured[f"{asset}_address"] = address
+            configured_minimums[asset] = float(minimum)
     if not configured:
         raise HTTPException(
             status_code=503,
-            detail="Crypto payments temporarily unavailable. Please use card payment.",
+            detail="Crypto payments are unavailable until an address and approved per-asset minimum are configured.",
         )
+    configured["minimums_usd"] = configured_minimums
     return configured
 
 
@@ -64,6 +95,30 @@ async def record_crypto_intent(
 ):
     """Records a user's intent to pay with crypto."""
     try:
+        minimums = {
+            "btc": settings.crypto_minimum_usd_btc,
+            "eth": settings.crypto_minimum_usd_eth,
+            "sol": settings.crypto_minimum_usd_sol,
+            "ltc": settings.crypto_minimum_usd_ltc,
+        }
+        minimum = minimums[request.currency]
+        if minimum is None or not math.isfinite(float(minimum)) or float(minimum) <= 0:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Crypto {request.currency.upper()} minimum is not configured.",
+            )
+        if float(request.amount_usd) < float(minimum):
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "below_provider_minimum",
+                    "method": f"crypto_{request.currency}",
+                    "currency": "USD",
+                    "minimum_amount": float(minimum),
+                    "submitted_amount": float(request.amount_usd),
+                },
+            )
+
         user = db.query(User).filter(User.id == user_id).first()
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
@@ -105,6 +160,9 @@ async def record_crypto_intent(
             "intent_id": reference,
             "message": "Payment intent recorded. Please send the exact amount.",
         }
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         logger.error(f"Failed to record crypto intent: {e}")
