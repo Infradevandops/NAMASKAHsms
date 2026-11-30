@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 import bcrypt
 import pytest
-from jose import jwt
+import jwt
 
 
 class MockAuthService:
@@ -46,7 +46,7 @@ class MockAuthService:
         try:
             payload = jwt.decode(token, self.SECRET_KEY, algorithms=[self.ALGORITHM])
             return payload
-        except jwt.JWTError as e:
+        except jwt.InvalidTokenError as e:
             raise ValueError(f"Invalid token: {e}")
 
     def create_refresh_token(self, user_id: str) -> str:
