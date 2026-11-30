@@ -240,6 +240,26 @@ jobs:
             app-startup.log
           if-no-files-found: warn
 
+
+  codeql:
+    name: CodeQL Security Analysis
+    runs-on: ubuntu-22.04
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          queries: security-and-quality
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:python
+
   required-checks:
     name: required-checks
     runs-on: ubuntu-22.04
@@ -251,6 +271,7 @@ jobs:
       - frontend-unit-tests
       - python-tests
       - e2e-tests
+      - codeql
     steps:
       - name: Enforce every required result
         env:
@@ -260,11 +281,12 @@ jobs:
           FRONTEND: ${{ needs.frontend-unit-tests.result }}
           PYTHON: ${{ needs.python-tests.result }}
           E2E: ${{ needs.e2e-tests.result }}
+          CODEQL: ${{ needs.codeql.result }}
           EVENT_NAME: ${{ github.event_name }}
           REF: ${{ github.ref }}
         run: |
           set -eu
-          for result in "$SECRETS" "$QUALITY" "$DEPENDENCIES" "$FRONTEND" "$PYTHON"; do
+          for result in "$SECRETS" "$QUALITY" "$DEPENDENCIES" "$FRONTEND" "$PYTHON" "$CODEQL"; do
             test "$result" = success || { echo "Required CI job did not succeed: $result"; exit 1; }
           done
           if [ "$EVENT_NAME" = push ] && [ "$REF" = refs/heads/main ]; then
