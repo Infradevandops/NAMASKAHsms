@@ -53,7 +53,7 @@ docker compose up -d --build
 
 ```bash
 # Set your production database URL
-export DATABASE_URL="postgresql://user:pass@host:port/dbname"
+export DATABASE_URL="${DATABASE_URL:?Set DATABASE_URL from the secret manager}"
 
 # Run migration script
 ./scripts/deployment/run_production_migration.sh
