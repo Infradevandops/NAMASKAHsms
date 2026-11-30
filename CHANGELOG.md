@@ -130,6 +130,15 @@ Full 3-phase execution completing 30 deliverables across security hardening, tes
 
 ---
 
+## [Wallet Funding Rules Clarification] - November 30, 2026
+
+### Documentation
+- Removed the incorrect assumption that every wallet funding method has a universal $5 minimum.
+- Clarified that deposit minimums must mirror the active provider, market, currency, collection channel, and merchant-account limits; these limits do not apply to verification purchases.
+- Recorded the current integration state: Paystack NGN collection, separate crypto manual-settlement intents, and no Flutterwave integration in the inspected repository.
+- Clarified that NAMASKAH does not add a separate transfer/processing surcharge; provider fees and settlement amounts must be handled and reconciled separately from wallet credit.
+- Updated the engineering task, feature inventory/architecture, business logic, pricing reference, and revenue/ROI assumptions.
+
 ## [Unreleased]
 
 ### In Progress
