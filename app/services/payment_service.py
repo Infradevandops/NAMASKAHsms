@@ -4,6 +4,8 @@ import asyncio
 import hashlib
 import hmac
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+import math
 from typing import Any, Dict, Optional
 
 import requests
@@ -49,14 +51,45 @@ class PaymentService:
     ) -> Dict[str, Any]:
         """Initialize payment with Paystack."""
         try:
-            # Check idempotency
+            try:
+                amount_decimal = Decimal(str(amount_usd))
+                rate_decimal = Decimal(str(settings.ngn_usd_rate))
+                minimum_ngn = Decimal(str(settings.paystack_min_collection_ngn))
+            except (InvalidOperation, TypeError, ValueError) as exc:
+                raise ValueError("Invalid payment amount or currency conversion configuration") from exc
+
+            if not amount_decimal.is_finite() or amount_decimal <= 0:
+                raise ValueError("Payment amount must be a finite positive number")
+            if amount_decimal > Decimal("10000.00"):
+                raise ValueError("Maximum payment amount is USD 10,000")
+            if not rate_decimal.is_finite() or rate_decimal <= 0:
+                raise ValueError("Paystack NGN conversion rate is not configured correctly")
+            if not minimum_ngn.is_finite() or minimum_ngn <= 0:
+                raise ValueError("Paystack NGN collection minimum is not configured correctly")
+
+            # Paystack currently receives NGN minor units; apply the NGN collection
+            # minimum to the actual rounded charge, never a payout/transfer minimum.
+            amount_kobo = int(
+                (amount_decimal * rate_decimal * Decimal("100")).quantize(
+                    Decimal("1"), rounding=ROUND_HALF_UP
+                )
+            )
+            minimum_kobo = int(
+                (minimum_ngn * Decimal("100")).quantize(
+                    Decimal("1"), rounding=ROUND_HALF_UP
+                )
+            )
+            if amount_kobo < minimum_kobo:
+                raise ValueError(
+                    f"Minimum Paystack collection is NGN {minimum_ngn:.2f}; "
+                    f"the entered amount converts to NGN {Decimal(amount_kobo) / 100:.2f}."
+                )
+
+            # Check idempotency only after validating the submitted amount.
             if idempotency_key:
                 cached = self._check_idempotency(idempotency_key)
                 if cached:
                     return cached
-
-            # Convert USD to kobo (Paystack uses kobo for NGN)
-            amount_kobo = int(amount_usd * 100 * settings.ngn_usd_rate)
             reference = f"namaskah_{user_id}_{int(datetime.now().timestamp())}"
 
             # Create PaymentLog with state='pending'
@@ -64,9 +97,9 @@ class PaymentService:
                 user_id=user_id,
                 email=email,
                 reference=reference,
-                amount_usd=amount_usd,
+                amount_usd=float(amount_decimal),
                 amount_ngn=amount_kobo / 100,
-                namaskah_amount=amount_usd,
+                namaskah_amount=float(amount_decimal),
                 state="pending",
                 idempotency_key=idempotency_key,
                 processing_started_at=datetime.now(timezone.utc),
@@ -81,7 +114,7 @@ class PaymentService:
                 "reference": reference,
                 "metadata": {
                     "user_id": user_id,
-                    "namaskah_amount": amount_usd,
+                    "namaskah_amount": float(amount_decimal),
                     **(metadata or {}),
                 },
             }
