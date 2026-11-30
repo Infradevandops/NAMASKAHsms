@@ -1,6 +1,6 @@
 # ACTIVE SPRINT — VRENUM SMS
 
-**Updated**: November 28, 2026 — Phase 3 Complete & Production Deployed
+**Updated**: November 30, 2026 — CI release-gate assessment added
 **HEAD (main)**: `45e0a20c` (Production Deployment Verified)
 **Production Status**: ✅ All Sprint M tasks LIVE on vm800zlhy
 **Authority**: Single actionable task list. `MASTER_TASKS.md` is historical record.
@@ -47,6 +47,19 @@
 | **PR-002** | US shortcut checks adapter enabled | ✅ Commit: `370784a6` |
 
 ---
+
+## P0 — CI GREEN-GATE AND SAFE AUTO-DEPLOY
+
+**Status**: 📋 Open — assessment complete; implementation required  
+**Task**: `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md`  
+**Related**: `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md`
+
+- CI currently contains non-blocking required test/security jobs and failure-suppressing shell commands.
+- Production deployment must require a successful CI run for the exact SHA being deployed.
+- Remove manual deployment bypass; deploy immutable tested SHA, not moving `origin/main`.
+- Make post-deploy smoke failure fail the release and invoke rollback/incident handling.
+- Add and pass the purchase/funding test files enumerated in the engineering task.
+- Configure and verify required branch-protection status checks.
 
 ## OPEN — CODE (Follow-up)
 | PR-003 | P2 | Voice page: legacy JSON purchase, fixed 300s timer, HTTP polling — not on SSE/WS lifecycle | `voice_verify_modern.html`, `purchase_endpoints.py` |
@@ -124,6 +137,7 @@
 | Doc | What it covers |
 |-----|----------------|
 | `docs/engineering/SESSION_SECURITY_SPEC.md` | Sprint M full spec + branch strategy |
+| `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md` | Blocking CI, exact-SHA production deployment, smoke and rollback requirements |
 | `docs/engineering/VRENUM_API_CONTRACT.md` | Public API contract |
 | `docs/engineering/development/VERIFICATION_TASKS.md` | Verification system ground truth |
 | `docs/features/TELEGRAM_ACCEPTANCE_CRITERIA.md` | Telegram E2E checklist (A-005) |
