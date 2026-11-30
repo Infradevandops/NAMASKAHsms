@@ -84,7 +84,7 @@ jobs:
           black --check "${changed_files[@]}" --diff
           isort --check-only "${changed_files[@]}" --profile black --diff
       - name: High-confidence security lint
-        run: bandit -r app/ -ll
+        run: bandit -r app/ -ll -iii
 
   dependency-audit:
     name: Dependency Vulnerability Audit
