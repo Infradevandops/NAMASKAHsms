@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "jest --testPathPattern='tests/frontend/unit/' --passWithNoTests",
-    "test:ci": "jest --testPathPattern='tests/frontend/unit/' --ci --coverage --passWithNoTests"
+    "test": "jest --testPathPattern='tests/frontend/unit/'",
+    "test:ci": "jest --testPathPattern='tests/frontend/unit/' --ci --coverage"
   },
   "jest": {
     "testEnvironment": "jsdom",
