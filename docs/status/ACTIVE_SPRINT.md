@@ -1,7 +1,7 @@
 # ACTIVE SPRINT — VRENUM SMS
 
-**Updated**: November 30, 2026 — CI release-gate assessment added
-**HEAD (main)**: `45e0a20c` (Production Deployment Verified)
+**Updated**: November 30, 2026 — CI gate implementation pass and P1 blockers recorded
+**HEAD (main)**: `9e8842af` (CI Gate workflow and exact-SHA deployment gate updates; full verification pending)
 **Production Status**: ✅ All Sprint M tasks LIVE on vm800zlhy
 **Authority**: Single actionable task list. `MASTER_TASKS.md` is historical record.
 
@@ -50,16 +50,26 @@
 
 ## P0 — CI GREEN-GATE AND SAFE AUTO-DEPLOY
 
-**Status**: 📋 Open — assessment complete; implementation required  
+**Status**: 🟡 Partially implemented — workflow and server-side safeguards pushed; not release-ready until CI, branch ruleset and production verification pass  
 **Task**: `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md`  
 **Related**: `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md`
 
-- CI currently contains non-blocking required test/security jobs and failure-suppressing shell commands.
-- Production deployment must require a successful CI run for the exact SHA being deployed.
-- Remove manual deployment bypass; deploy immutable tested SHA, not moving `origin/main`.
-- Make post-deploy smoke failure fail the release and invoke rollback/incident handling.
-- Add and pass the purchase/funding test files enumerated in the engineering task.
-- Configure and verify required branch-protection status checks.
+**Implemented**
+- Replaced failure-suppressed CI with blocking secrets, quality, dependency, frontend, Python, E2E, CodeQL and aggregate `CI Gate / required-checks` jobs.
+- Added PostgreSQL/Redis CI services, strict migration validation, pytest-timeout, full supported Python test discovery and reliable pytest exit-code handling.
+- Removed Jest's zero-tests success fallback.
+- Deployment is triggered only by the completed CI Gate workflow, validates workflow ID/branch/conclusion/SHA, rejects stale main commits and deploys the exact tested SHA.
+- Removed manual deployment bypass; production migration failures are blocking.
+- Post-deploy smoke is read-only and fails on failed health checks.
+- Added decimal-cent purchase tests, provider-aware Paystack NGN collection minimums, and fail-closed per-asset crypto minimum configuration.
+
+**Still blocking P1 completion**
+- New CI workflow has not yet demonstrated a full green run; repair any reproduced test/fixture/security failures.
+- Ruleset `26335898` is active but has no required status checks configured. Add `CI Gate / required-checks` in GitHub settings; current connector access is read-only for rulesets.
+- Previous Neon PostgreSQL authentication failure must be corrected in production secrets before deployment verification.
+- Add the remaining `tests/e2e/test_single_verification_purchase.py` and `tests/frontend/unit/wallet-funding-recovery.test.js`.
+- Automatic rollback remains intentionally disabled until migration backward-compatibility is proven and rehearsed.
+- Do not mark this P0 complete or production auto-deploy safe until exact-SHA CI → deployment → read-only smoke succeeds.
 
 ## OPEN — CODE (Follow-up)
 | PR-003 | P2 | Voice page: legacy JSON purchase, fixed 300s timer, HTTP polling — not on SSE/WS lifecycle | `voice_verify_modern.html`, `purchase_endpoints.py` |
