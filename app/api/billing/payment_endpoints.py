@@ -3,12 +3,14 @@
 import asyncio
 import json
 import uuid
+from decimal import Decimal, ROUND_CEILING
 from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user_id
 from app.core.logging import get_logger
@@ -121,13 +123,28 @@ async def get_payment_methods(
 ):
     """Get available payment methods."""
     try:
+        rate = Decimal(str(settings.ngn_usd_rate))
+        minimum_ngn = Decimal(str(settings.paystack_min_collection_ngn))
+        if rate <= 0 or minimum_ngn <= 0:
+            raise ValueError("Paystack collection configuration is invalid")
+        minimum_usd_cents = (minimum_ngn / rate * 100).to_integral_value(
+            rounding=ROUND_CEILING
+        )
+        minimum_usd = minimum_usd_cents / 100
         return {
             "methods": [
                 {
                     "name": "paystack",
                     "display_name": "Paystack",
-                    "supported_currencies": ["USD", "NGN"],
-                    "min_amount": 5.0,
+                    "supported_currencies": ["NGN"],
+                    "input_currency": "USD",
+                    "provider_charge_currency": "NGN",
+                    "provider_minimum": {
+                        "currency": "NGN",
+                        "amount": float(minimum_ngn),
+                    },
+                    "min_amount": float(minimum_usd),
+                    "min_amount_usd": float(minimum_usd),
                     "max_amount": 10000.0,
                     "enabled": True,
                 }
