@@ -569,8 +569,8 @@
                 if (navBalance) navBalance.textContent = formatMoney(data.balance);
 
                 // Colors
-                // Red if balance < $5 USD (regardless of display currency)
-                document.getElementById('stat-balance').style.color = data.balance < 5 ? '#ef4444' : '#10b981';
+                // Red if balance is very low, green if healthy
+                document.getElementById('stat-balance').style.color = data.balance < 1 ? '#ef4444' : '#10b981';
 
                 // Empty state for $0 balance
                 if (data.balance === 0 && data.total_spent === 0) {
