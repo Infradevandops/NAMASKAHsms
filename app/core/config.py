@@ -209,6 +209,9 @@ class Settings(BaseSettings):
     # NGN/USD rate — update this when rate drifts significantly.
     # Last updated: May 2026. Current market rate ~1650.
     ngn_usd_rate: float = 1650.0
+    # Paystack customer collection floor for the currently integrated NGN route.
+    # Override only from the merchant's verified Paystack account configuration.
+    paystack_min_collection_ngn: float = 50.0
 
     # Crypto Settlement Addresses — must be set via environment variables in production
     btc_address: Optional[str] = None
