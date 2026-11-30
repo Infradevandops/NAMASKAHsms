@@ -1,18 +1,59 @@
 # ACTIVE SPRINT — VRENUM SMS
 
-**Updated**: November 30, 2026 — CI gate implementation pass and P1 blockers recorded
-**HEAD (main)**: `9e8842af` (CI Gate workflow and exact-SHA deployment gate updates; full verification pending)
-**Production Status**: ✅ All Sprint M tasks LIVE on vm800zlhy
+**Updated**: November 30, 2026 — Code quality improvements + P0 task tracking
+**HEAD (local)**: `947d7d60` (webhook idempotency, query optimization guide, frontend tests enabled) — 1 commit ahead of remote
+**HEAD (remote)**: `5072f9fb` (Playwright base-url fixture dependency)
+**Production Status**: ✅ Sprint M tasks LIVE on vm800zlhy | 🟡 CI Gate partially implemented
 **Authority**: Single actionable task list. `MASTER_TASKS.md` is historical record.
 
 ---
 
-## 🔴 P0 BLOCKER — FK-001
+## 🔴 P0 BLOCKERS
 
-**Status**: Purchase FK fix deployed but NOT verified with real purchase
+### P0-1: CI Green-Gate Implementation (CI_GREEN_DEPLOYMENT_GATE_TASK.md)
+**Status**: 🟡 Partially implemented — not release-ready
+**Blocking**: Safe production deployment
+
+**What's Blocking**:
+1. ❌ CI workflow hasn't completed full green run (session security test fails: expects 401, gets 200)
+2. ❌ Branch ruleset `26335898` has no required status checks configured
+3. ❌ Production Neon PostgreSQL authentication failure (password authentication failed)
+4. ❌ 2 test files missing:
+   - `tests/e2e/test_single_verification_purchase.py`
+   - `tests/frontend/unit/wallet-funding-recovery.test.js`
+5. ❌ No automatic rollback implemented
+
+**Implemented** ✅:
+- Blocking CI jobs (secrets, quality, dependency, frontend, Python, E2E, CodeQL)
+- Aggregate `CI Gate / required-checks` job
+- PostgreSQL/Redis CI services
+- Exact-SHA deployment validation
+- 5 new test files for purchase/wallet boundaries
+
+### P0-2: Single Verification Purchase & Wallet Funding (SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md)
+**Status**: 📋 Ready for implementation
+**Blocking**: User experience, revenue optimization
+
+**Core Objective**: Allow $0.90 purchase when user has $0.91 balance (remove universal $5 minimum)
+
+**What's Required** (8 Workstreams):
+1. 📋 **Pricing normalization** - Decimal-safe, same price for affordability/debit/ledger
+2. 📋 **Insufficient-balance UI** - Show exact shortfall, provider-specific minimums
+3. 📋 **Provider minimums** - Paystack NGN 50 (not $5), crypto per-asset, remove all $5 hardcodes
+4. 📋 **Concurrency protection** - Atomic reservation, prevent race conditions
+5. 📋 **Idempotency** - Prevent duplicate purchases/debits
+6. 📋 **Transaction integrity** - Refunds, timeout handling, reconciliation
+7. 📋 **API contracts** - Structured errors with shortfall amounts
+8. 📋 **Observability** - Logs, metrics, monitoring
+
+**Files to Modify**: 43 files (+1,907 / -684 lines)
+**Tests Created**: 5/7 (2 missing: E2E + frontend)
+
+### P0-3: Purchase FK Fix Verification (FK-001)
+**Status**: ⚠️ Deployed but NOT verified with real purchase
 - **Action**: Make test purchase on www.vrenum.app/verify
 - **Check**: Logs show "Ledger Synced" with no ForeignKeyViolation
-- **Blocking**: Any further deployment
+- **Blocking**: Further deployment confidence
 
 ---
 
@@ -38,8 +79,16 @@
 
 ---
 
-## ✅ COMPLETED THIS SESSION (Phase 1)
+## ✅ COMPLETED RECENTLY
 
+### Latest Commit (Local - Unpushed)
+| ID | What | Commit | Status |
+|----|------|--------|--------|
+| **WH-001** | Webhook idempotency middleware (7-day cache, prevents double-charging) | `947d7d60` | ✅ Ready to push |
+| **DOC-001** | Query optimization guide (N+1 prevention, 95-98% query reduction) | `947d7d60` | ✅ Ready to push |
+| **FE-001** | Enable frontend Jest tests in CI (remove --passWithNoTests) | `947d7d60` | ✅ Ready to push |
+
+### Previous Session (November 2026)
 | ID | What | Status |
 |----|------|--------|
 | **L-014** | Unit test hardening — 18 test failures fixed | ✅ Commit: `870dead9` |
@@ -48,28 +97,67 @@
 
 ---
 
-## P0 — CI GREEN-GATE AND SAFE AUTO-DEPLOY
+## 📋 ACTIVE P0 TASKS — IMPLEMENTATION REQUIRED
 
-**Status**: 🟡 Partially implemented — workflow and server-side safeguards pushed; not release-ready until CI, branch ruleset and production verification pass  
-**Task**: `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md`  
-**Related**: `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md`
+### Sprint N: CI Green-Gate and Safe Auto-Deploy
+**Task Doc**: `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md` (488 lines)
+**Status**: 🟡 Partially implemented — not release-ready
+**Priority**: P0 — Deployment safety
+**Estimated Effort**: 2-3 weeks
 
-**Implemented**
-- Replaced failure-suppressed CI with blocking secrets, quality, dependency, frontend, Python, E2E, CodeQL and aggregate `CI Gate / required-checks` jobs.
-- Added PostgreSQL/Redis CI services, strict migration validation, pytest-timeout, full supported Python test discovery and reliable pytest exit-code handling.
-- Removed Jest's zero-tests success fallback.
-- Deployment is triggered only by the completed CI Gate workflow, validates workflow ID/branch/conclusion/SHA, rejects stale main commits and deploys the exact tested SHA.
-- Removed manual deployment bypass; production migration failures are blocking.
-- Post-deploy smoke is read-only and fails on failed health checks.
-- Added decimal-cent purchase tests, provider-aware Paystack NGN collection minimums, and fail-closed per-asset crypto minimum configuration.
+#### Completed ✅
+- Replaced failure-suppressed CI with blocking jobs
+- Added PostgreSQL/Redis CI services
+- Strict migration validation
+- pytest-timeout plugin
+- Exact-SHA deployment validation
+- Read-only post-deploy smoke tests
+- 5 new purchase/wallet boundary test files
 
-**Still blocking P1 completion**
-- New CI workflow has not yet demonstrated a full green run; repair any reproduced test/fixture/security failures.
-- Ruleset `26335898` is active but has no required status checks configured. Add `CI Gate / required-checks` in GitHub settings; current connector access is read-only for rulesets.
-- Previous Neon PostgreSQL authentication failure must be corrected in production secrets before deployment verification.
-- Add the remaining `tests/e2e/test_single_verification_purchase.py` and `tests/frontend/unit/wallet-funding-recovery.test.js`.
-- Automatic rollback remains intentionally disabled until migration backward-compatibility is proven and rehearsed.
-- Do not mark this P0 complete or production auto-deploy safe until exact-SHA CI → deployment → read-only smoke succeeds.
+#### Remaining Work 📋
+| Task | Effort | Blocker |
+|------|--------|---------|
+| Fix session security test failure (401 vs 200) | 1-2 days | Redis/schema fixtures |
+| Configure branch protection with required checks | 1 hour | GitHub write access |
+| Fix Neon PostgreSQL production credentials | 1 hour | Production access |
+| Add `tests/e2e/test_single_verification_purchase.py` | 2-3 days | E2E test framework |
+| Add `tests/frontend/unit/wallet-funding-recovery.test.js` | 1-2 days | Frontend test suite |
+| Implement automatic rollback | 3-5 days | Migration strategy |
+| Verify exact-SHA CI → deploy → smoke | 1 day | All above complete |
+
+---
+
+### Sprint O: Single Verification Purchase & Wallet Funding
+**Task Doc**: `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md` (348 lines)
+**Status**: 📋 Ready for implementation
+**Priority**: P0 — User experience & revenue
+**Estimated Effort**: 3-4 weeks
+
+#### Business Rule
+**Before**: $0.91 balance / $0.90 service → Forced to deposit $5
+**After**: $0.91 balance / $0.90 service → Purchase succeeds, $0.01 remains
+
+#### Implementation (8 Workstreams)
+| Workstream | Effort | Key Files |
+|-----------|--------|-----------|
+| **A. Pricing Normalization** | 3-4 days | `balance_service.py`, `purchase_endpoints.py` |
+| **B. Insufficient-Balance UI** | 4-5 days | `verification-flow.js`, `wallet.html` |
+| **C. Provider Minimums** | 5-6 days | `payment_endpoints.py`, `payment_service.py`, `wallet_endpoints.py` |
+| **D. Concurrency Protection** | 4-5 days | `balance_service.py`, new reservation logic |
+| **E. Idempotency** | 3-4 days | `purchase_endpoints.py`, idempotency middleware |
+| **F. Transaction Integrity** | 4-5 days | `payment_service.py`, refund logic |
+| **G. API Contracts** | 2-3 days | Schema updates, error responses |
+| **H. Observability** | 2-3 days | Logging, metrics, monitoring |
+
+**Total Files**: 43 files (+1,907 / -684 lines)
+**Tests**: 5 created, 2 missing (E2E + frontend)
+
+#### Critical Changes
+- Remove all $5 hardcodes from UI and backend
+- Paystack: Validate NGN amount vs NGN 50 (NOT USD vs $5)
+- Use decimal arithmetic for all monetary calculations
+- Atomic reservation for concurrent purchases
+- Idempotent purchase/debit operations
 
 ## OPEN — CODE (Follow-up)
 | PR-003 | P2 | Voice page: legacy JSON purchase, fixed 300s timer, HTTP polling — not on SSE/WS lifecycle | `voice_verify_modern.html`, `purchase_endpoints.py` |
@@ -127,18 +215,46 @@
 
 ---
 
-## OVERALL PROGRESS
+## 📊 SPRINT SUMMARY & TIMELINE
 
-| Sprint | Scope | Done | Open |
-|--------|-------|------|------|
-| A–I | All previous sprints | 93/93 | 0 |
-| J | Verification flow UX | 7/7 | ✅ |
-| K | Verification fixes | 8/8 | ✅ |
-| I | Notification/WS hardening | 10/10 | ✅ |
-| L | Doc scan findings | 13/14 | 1 (L-014) |
-| M | Session security hardening | 0/10 | 10 |
-| Provider gaps | Routing/lifecycle | 0/6 | 6 |
-| Background workers | Non-critical errors | 2/4 | 2 (need server) |
+### Current Focus: P0 Blockers (Weeks 1-5)
+
+**Week 1-2: CI Green-Gate** (Sprint N)
+- Fix session security test (Redis/schema fixtures)
+- Configure branch protection
+- Fix Neon PostgreSQL credentials
+- Add 2 missing test files
+- Verify full CI → deploy → smoke cycle
+
+**Week 3-4: Purchase/Wallet Correctness** (Sprint O - Workstreams A-H)
+- Pricing normalization + decimal arithmetic
+- Remove $5 hardcodes (UI + backend)
+- Provider-specific minimums (Paystack NGN 50)
+- Concurrency protection + idempotency
+- Transaction integrity + observability
+
+**Week 5: Integration & Production Validation**
+- Manual acceptance walkthrough
+- Production deployment verification
+- Rollback rehearsal
+- FK-001 purchase verification
+
+### Progress Overview
+
+| Sprint | Status | Complete | Remaining |
+|--------|--------|----------|-----------|
+| **Sprint M** (Session Security) | ✅ LIVE | 9/10 | M-007 (deferred) |
+| **Sprint N** (CI Gate) | 🟡 Partial | 70% | 7 tasks |
+| **Sprint O** (Purchase/Wallet) | 📋 Ready | 0% | 8 workstreams |
+| **Historical** (A-I) | ✅ Complete | 93/93 | 0 |
+
+**Completed Recently**:
+- Sprint M: Session security (9/10 tasks LIVE)
+- Webhook idempotency middleware (unpushed)
+- Query optimization guide (unpushed)
+- Frontend tests enabled (unpushed)
+
+**Next Deliverable**: CI Green-Gate completion (2-3 weeks)
 
 ---
 
