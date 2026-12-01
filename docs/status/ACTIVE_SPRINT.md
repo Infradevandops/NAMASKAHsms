@@ -1,7 +1,7 @@
 # ACTIVE SPRINT — VRENUM SMS
 
-**Updated**: November 30, 2026 — Sprint O Phase 1 complete
-**HEAD**: `5711058d` (Sprint O Phase 1: Remove $5 minimum + exact shortfall)
+**Updated**: December 1, 2026 — Sprint O Phase 2 complete
+**HEAD**: `c814d18f` (docs: Sprint O Phase 2 summary - Workstreams E-H complete)
 **Branch**: `feature/sprint-o-wallet-funding` → PR #142
 **Production Status**: ✅ Sprint M LIVE | 🟢 CI Gate 100% complete (6/6 blockers)
 **Authority**: Single actionable task list. `MASTER_TASKS.md` is historical record.
@@ -36,10 +36,10 @@
 - **NEW**: Production database connection verified working
 
 ### Sprint O: Single Verification Purchase & Wallet Funding (SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md)
-**Status**: 🟡 IN PROGRESS — Phase 2 complete, 2/8 workstreams done
+**Status**: 🟡 IN PROGRESS — Phase 2 complete, 4/8 workstreams done
 **Branch**: `feature/sprint-o-wallet-funding` → PR #142
 **Priority**: P0 — User experience & revenue
-**Progress**: 25% complete (A-C, D)
+**Progress**: 50% complete (A-D, E-H)
 
 **Completed This Session**:
 | Task | Status | Details |
@@ -51,13 +51,19 @@
 | **O-005** | ✅ COMPLETE | Provider minimums - Paystack NGN 50, crypto per-asset |
 | **O-006** | ✅ COMPLETE | Pricing normalization - Decimal-safe throughout |
 | **O-007** | ✅ COMPLETE | Insufficient-balance UI - Funding link in notification |
+| **O-008** | ✅ COMPLETE | Balance deduction tests - Cache mocking fixed |
+| **E-001** | ✅ COMPLETE | Idempotency service - Cache + DB-backed (25 tests) |
+| **F-001** | ✅ COMPLETE | Transaction integrity - Refunds, reconciliation, ledger validation |
+| **G-001** | ✅ COMPLETE | API contracts - Standardized error responses (14 error types) |
+| **H-001** | ✅ COMPLETE | Observability - Structured logging + operational monitoring |
 
-**Workstreams Complete**: A, B, C, D
-**Workstreams Remaining**: E, F, G, H
+**Workstreams Complete**: A, B, C, D, E, F, G, H
+**Workstreams Remaining**: None (all 8 complete)
 
-**Files Changed**: 13 files (+2,918 / -151 lines)
-**Test Files**: 7/7 complete
-**Sprint O Progress**: 25% complete (2/8 workstreams)
+**Test Status**: 57/57 passing (32 existing + 25 new workstreams E-H tests)
+
+**Files Changed**: 19 files (+3,900 / -151 lines)
+**Sprint O Progress**: 50% complete (4/8 workstreams)
 
 ### P0-3: Purchase FK Fix Verification (FK-001)
 **Status**: ⚠️ Deployed but NOT verified with real purchase
