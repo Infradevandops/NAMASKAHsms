@@ -79,7 +79,9 @@ paths = [
     '''.github/workflows/ci\.yml''',
     '''docs/operations/security/CREDENTIAL_ROTATION_CHECKLIST\.md''',
     '''scripts/deployment/setup_env\.sh''',
-    '''deploy/monitoring/docker-compose\.yml'''
+    '''deploy/monitoring/docker-compose\.yml''',
+    '''venv/.*''',
+    '''\.venv/.*'''
 ]
 regexes = [
     # ── Rotated historical credentials (commit 6a4789de, .env.production) ──
