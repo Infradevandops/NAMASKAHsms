@@ -320,13 +320,13 @@ async def check_area_code_affordability(
 
 ### Required Environment Variables
 ```
-VRENUM_SUPPORT_EMAIL=support@vrenum.app
-VRENUM_NOREPLY_EMAIL=noreply@vrenum.app
-VRENUM_ADMIN_EMAIL=admin@vrenum.app
-VRENUM_BILLING_EMAIL=billing@vrenum.app
-VRENUM_ALERTS_EMAIL=alerts@vrenum.app
-SENDGRID_API_KEY=<key>
-SENDGRID_FROM_EMAIL=noreply@vrenum.app
+VRENUM_SUPPORT_EMAIL=support@solouintei.resend.app
+VRENUM_NOREPLY_EMAIL=noreply@solouintei.resend.app
+VRENUM_ADMIN_EMAIL=admin@solouintei.resend.app
+VRENUM_BILLING_EMAIL=billing@solouintei.resend.app
+VRENUM_ALERTS_EMAIL=alerts@solouintei.resend.app
+RESEND_API_KEY=<key>
+RESEND_FROM_EMAIL=noreply@solouintei.resend.app
 ```
 
 ### Email Service Methods

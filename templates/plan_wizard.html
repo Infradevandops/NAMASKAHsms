@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Wizard - Vrenum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .wizard-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .wizard-header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .wizard-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .wizard-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.3s ease;
+        }
+
+        .wizard-body {
+            padding: 40px 30px;
+            min-height: 400px;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step h2 {
+            font-size: 22px;
+            color: #111827;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .step p {
+            color: #6b7280;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .plan-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .plan-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .plan-card:hover {
+            border-color: #4CAF50;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.1);
+        }
+
+        .plan-card.selected {
+            border-color: #4CAF50;
+            background: #f0fdf4;
+        }
+
+        .plan-card h3 {
+            font-size: 18px;
+            color: #111827;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .plan-card .price {
+            font-size: 24px;
+            color: #4CAF50;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .plan-card .period {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .features-list li {
+            padding: 12px 0;
+            color: #6b7280;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+
+        .features-list li:last-child {
+            border-bottom: none;
+        }
+
+        .features-list li:before {
+            content: "✓";
+            color: #4CAF50;
+            font-weight: 800;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .area-code-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .area-code-section h3 {
+            font-size: 16px;
+            color: #111827;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .area-code-section p {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+
+        .balance-info {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #166534;
+            margin-bottom: 16px;
+        }
+
+        .balance-info.warning {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .wizard-footer {
+            padding: 30px;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            gap: 8px;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: #4CAF50;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .plan-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wizard-header {
+                padding: 30px 20px;
+            }
+
+            .wizard-body {
+                padding: 30px 20px;
+            }
+
+            .wizard-footer {
+                padding: 20px;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wizard-container">
+        <div class="wizard-header">
+            <h1>Vrenum</h1>
+            <p>SMS Verification Platform</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="wizard-body">
+            <!-- Step 1: Welcome -->
+            <div class="step active" data-step="1">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <h2>Welcome to Vrenum! 🎉</h2>
+                <p>Get instant phone numbers for SMS verification across 1,800+ services in 200+ countries.</p>
+                <p>Let's get you set up in just a few steps.</p>
+            </div>
+
+            <!-- Step 2: Plan Selection -->
+            <div class="step" data-step="2">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <h2>Choose Your Plan</h2>
+                <p>Select the plan that works best for you.</p>
+                <div class="plan-grid">
+                    <div class="plan-card" data-plan="freemium">
+                        <h3>Freemium</h3>
+                        <div class="price">$0</div>
+                        <div class="period">/month</div>
+                    </div>
+                    <div class="plan-card" data-plan="pro">
+                        <h3>Pro</h3>
+                        <div class="price">$25</div>
+                        <div class="period">/month</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Features -->
+            <div class="step" data-step="3">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <h2>Plan Features</h2>
+                <p>Here's what's included in your plan.</p>
+                <ul class="features-list" id="featuresList">
+                    <li>SMS Verification</li>
+                    <li>Voice Verification</li>
+                    <li>1,800+ Services</li>
+                </ul>
+            </div>
+
+            <!-- Step 4: Area Code -->
+            <div class="step" data-step="4">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <h2>Area Code Selection</h2>
+                <p>Optionally select a specific area code for your verification.</p>
+                <div class="area-code-section">
+                    <h3>Balance Check</h3>
+                    <div class="balance-info" id="balanceInfo">
+                        Loading your balance...
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="areaCodeCheckbox">
+                        <label for="areaCodeCheckbox">Add area code (+$0.25)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Confirmation -->
+            <div class="step" data-step="5">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot active"></div>
+                </div>
+                <h2>You're All Set! ✅</h2>
+                <p>Your account is ready to use. Start verifying phone numbers now.</p>
+                <p>You can change your plan anytime from your dashboard settings.</p>
+            </div>
+        </div>
+
+        <div class="wizard-footer">
+            <button class="btn btn-secondary" id="backBtn" style="display: none;">← Back</button>
+            <button class="btn btn-primary" id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let selectedPlan = 'freemium';
+        let userBalance = 0;
+
+        const nextBtn = document.getElementById('nextBtn');
+        const backBtn = document.getElementById('backBtn');
+        const progressFill = document.getElementById('progressFill');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchUserBalance();
+            setupEventListeners();
+            updateUI();
+        });
+
+        function fetchUserBalance() {
+            // Fetch from API
+            fetch('/api/wallet/balance')
+                .then(r => r.json())
+                .then(data => {
+                    userBalance = data.balance || 0;
+                    updateBalanceInfo();
+                })
+                .catch(() => {
+                    userBalance = 0;
+                    updateBalanceInfo();
+                });
+        }
+
+        function updateBalanceInfo() {
+            const balanceInfo = document.getElementById('balanceInfo');
+            const areaCodeCost = 0.25;
+            const totalCost = areaCodeCost;
+
+            if (userBalance >= totalCost) {
+                balanceInfo.className = 'balance-info';
+                balanceInfo.textContent = `✓ Your balance ($${userBalance.toFixed(2)}) is sufficient for area code selection (+$${areaCodeCost.toFixed(2)})`;
+            } else {
+                balanceInfo.className = 'balance-info warning';
+                const shortfall = (totalCost - userBalance).toFixed(2);
+                balanceInfo.textContent = `⚠ You need $${shortfall} more to add an area code. Current balance: $${userBalance.toFixed(2)}`;
+            }
+        }
+
+        function setupEventListeners() {
+            nextBtn.addEventListener('click', nextStep);
+            backBtn.addEventListener('click', prevStep);
+
+            // Plan selection
+            document.querySelectorAll('.plan-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedPlan = card.dataset.plan;
+                    updateFeatures();
+                });
+            });
+
+            // Area code checkbox
+            document.getElementById('areaCodeCheckbox').addEventListener('change', (e) => {
+                if (e.target.checked && userBalance < 0.25) {
+                    e.target.checked = false;
+                    alert('Insufficient balance for area code selection. Please add credits first.');
+                }
+            });
+        }
+
+        function updateFeatures() {
+            const featuresList = document.getElementById('featuresList');
+            const features = {
+                freemium: [
+                    'SMS Verification',
+                    'Voice Verification',
+                    '1,800+ Services',
+                    'Community Support'
+                ],
+                pro: [
+                    'SMS Verification',
+                    'Voice Verification',
+                    '1,800+ Services',
+                    'Priority Support',
+                    'API Access',
+                    'Location Filters',
+                    'Affiliate Program'
+                ]
+            };
+
+            const planFeatures = features[selectedPlan] || features.freemium;
+            featuresList.innerHTML = planFeatures
+                .map(f => `<li>${f}</li>`)
+                .join('');
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateUI();
+            } else {
+                completeWizard();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            // Update steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+
+            // Update progress
+            const progress = (currentStep / totalSteps) * 100;
+            progressFill.style.width = progress + '%';
+
+            // Update buttons
+            backBtn.style.display = currentStep > 1 ? 'block' : 'none';
+            nextBtn.textContent = currentStep === totalSteps ? 'Complete' : 'Next →';
+
+            // Update step indicators
+            document.querySelectorAll('.step-indicator .step-dot').forEach((dot, i) => {
+                if (i < currentStep) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function completeWizard() {
+            // Save preferences and redirect
+            fetch('/api/user/wizard-complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    plan: selectedPlan,
+                    area_code_enabled: document.getElementById('areaCodeCheckbox').checked
+                })
+            })
+            .then(() => {
+                window.location.href = '/dashboard';
+            })
+            .catch(err => {
+                console.error('Error completing wizard:', err);
+                window.location.href = '/dashboard';
+            });
+        }
+    </script>
+</body>
+</html>
