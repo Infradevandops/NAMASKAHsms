@@ -2,19 +2,17 @@
 
 import uuid
 from datetime import datetime
-from typing import Dict, Optional, List
 from decimal import Decimal
+from typing import Dict, List
+
 from sqlalchemy.orm import Session
-from app.services.chatbot_session_manager import ChatbotSessionManager
-from app.models.chatbot import (
-    ChatbotConversation,
-    ChatbotMessage,
-    SupportTicket,
-)
+
+from app.core.logging import get_logger
+from app.models.chatbot import ChatbotConversation, ChatbotMessage
+from app.models.system import SupportTicket
 from app.models.user import User
 from app.models.verification import Verification
-from app.core.logging import get_logger
-from app.core.cache import get_cache_manager
+from app.services.chatbot_session_manager import ChatbotSessionManager
 
 logger = get_logger(__name__)
 
@@ -64,9 +62,7 @@ class ChatbotService:
             logger.error(f"Failed to get balance: {str(e)}")
             raise
 
-    async def get_verification_history(
-        self, session_id: str, limit: int = 10, offset: int = 0
-    ) -> List[Dict]:
+    async def get_verification_history(self, session_id: str, limit: int = 10, offset: int = 0) -> List[Dict]:
         """Get verification history with session isolation and pagination"""
         try:
             session = await self.session_manager.get_session(session_id)
@@ -108,15 +104,11 @@ class ChatbotService:
 
             # Get or create conversation
             conversation = (
-                self.db.query(ChatbotConversation)
-                .filter(ChatbotConversation.session_id == session_id)
-                .first()
+                self.db.query(ChatbotConversation).filter(ChatbotConversation.session_id == session_id).first()
             )
 
             if not conversation:
-                conversation = ChatbotConversation(
-                    id=str(uuid.uuid4()), user_id=user_id, session_id=session_id
-                )
+                conversation = ChatbotConversation(id=str(uuid.uuid4()), user_id=user_id, session_id=session_id)
                 self.db.add(conversation)
                 self.db.commit()
 
@@ -154,9 +146,7 @@ class ChatbotService:
             logger.error(f"Failed to process message: {str(e)}")
             raise
 
-    async def create_support_ticket(
-        self, session_id: str, subject: str, description: str, priority: str
-    ) -> Dict:
+    async def create_support_ticket(self, session_id: str, subject: str, description: str, priority: str) -> Dict:
         """Create support ticket and persist to database"""
         try:
             session = await self.session_manager.get_session(session_id)
@@ -187,9 +177,7 @@ class ChatbotService:
             logger.error(f"Failed to create ticket: {str(e)}")
             raise
 
-    async def get_conversation_history(
-        self, session_id: str, limit: int = 50
-    ) -> Dict:
+    async def get_conversation_history(self, session_id: str, limit: int = 50) -> Dict:
         """Get full conversation history"""
         try:
             session = await self.session_manager.get_session(session_id)
@@ -197,9 +185,7 @@ class ChatbotService:
                 raise ValueError("Invalid session")
 
             conversation = (
-                self.db.query(ChatbotConversation)
-                .filter(ChatbotConversation.session_id == session_id)
-                .first()
+                self.db.query(ChatbotConversation).filter(ChatbotConversation.session_id == session_id).first()
             )
 
             if not conversation:
@@ -255,12 +241,7 @@ class ChatbotService:
                 .all()
             )
             if verifications:
-                history = "\n".join(
-                    [
-                        f"- {v.service_name}: {v.status} (${v.cost})"
-                        for v in verifications
-                    ]
-                )
+                history = "\n".join([f"- {v.service_name}: {v.status} (${v.cost})" for v in verifications])
                 return f"Your recent verifications:\n{history}"
             return "No verification history found"
 

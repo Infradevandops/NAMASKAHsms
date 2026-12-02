@@ -1,6 +1,7 @@
 """System monitoring and support - related database models."""
 
-from sqlalchemy import Boolean, Column, DateTime, Float, String
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, String
+from sqlalchemy.orm import relationship
 
 from app.models.base import BaseModel
 
@@ -24,7 +25,7 @@ class SupportTicket(BaseModel):
 
     __tablename__ = "support_tickets"
 
-    user_id = Column(String, index=True)
+    user_id = Column(String, ForeignKey("users.id"), nullable=True, index=True)
     name = Column(String, nullable=False)
     email = Column(String, nullable=False)
     category = Column(String, nullable=False)
@@ -33,6 +34,8 @@ class SupportTicket(BaseModel):
     message = Column(String, nullable=False)
     status = Column(String, default="open", nullable=False, index=True)
     admin_response = Column(String)
+
+    user = relationship("User", back_populates="support_tickets", foreign_keys=[user_id])
 
     def __repr__(self) -> str:
         return f"<SupportTicket email={self.email}>"

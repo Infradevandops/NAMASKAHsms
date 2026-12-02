@@ -1,14 +1,16 @@
 """Chatbot Integration Tests - Full end-to-end testing with database"""
 
-import pytest
-from unittest.mock import Mock, AsyncMock, patch
 from datetime import datetime
 from decimal import Decimal
+from unittest.mock import AsyncMock, Mock, patch
+
+import pytest
 from sqlalchemy.orm import Session
-from app.services.chatbot_service_updated import ChatbotService
-from app.models.chatbot import ChatbotConversation, ChatbotMessage, SupportTicket
+
+from app.models.chatbot import ChatbotConversation, ChatbotMessage
 from app.models.user import User
 from app.models.verification import Verification
+from app.services.chatbot_service_updated import ChatbotService
 
 
 class TestChatbotServiceIntegration:
@@ -45,9 +47,7 @@ class TestChatbotServiceIntegration:
         mock_db.query.return_value.filter.return_value.first.return_value = mock_user
 
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "create_session", new_callable=AsyncMock
-        ) as mock_create:
+        with patch.object(service.session_manager, "create_session", new_callable=AsyncMock) as mock_create:
             mock_create.return_value = "session_123"
             result = await service.authenticate_user("user@example.com")
 
@@ -70,9 +70,7 @@ class TestChatbotServiceIntegration:
         mock_db.query.return_value.filter.return_value.first.return_value = mock_user
 
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = {"user_id": "user_123"}
             balance = await service.get_user_balance("session_123")
 
@@ -82,26 +80,20 @@ class TestChatbotServiceIntegration:
     async def test_get_user_balance_invalid_session(self, mock_db):
         """Test balance retrieval with invalid session"""
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = None
             with pytest.raises(ValueError, match="Invalid or expired session"):
                 await service.get_user_balance("invalid_session")
 
     @pytest.mark.asyncio
-    async def test_get_verification_history_success(
-        self, mock_db, mock_user, mock_verification
-    ):
+    async def test_get_verification_history_success(self, mock_db, mock_user, mock_verification):
         """Test successful history retrieval"""
         mock_db.query.return_value.filter.return_value.order_by.return_value.limit.return_value.offset.return_value.all.return_value = [
             mock_verification
         ]
 
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = {"user_id": "user_123"}
             history = await service.get_verification_history("session_123")
 
@@ -115,15 +107,11 @@ class TestChatbotServiceIntegration:
         mock_conversation = Mock(spec=ChatbotConversation)
         mock_conversation.id = "conv_123"
 
-        mock_db.query.return_value.filter.return_value.first.return_value = (
-            mock_conversation
-        )
+        mock_db.query.return_value.filter.return_value.first.return_value = mock_conversation
         mock_db.query.return_value.filter.return_value.first.return_value = mock_user
 
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = {"user_id": "user_123"}
             result = await service.process_message("session_123", "What is my balance?")
 
@@ -135,9 +123,7 @@ class TestChatbotServiceIntegration:
     async def test_create_support_ticket_success(self, mock_db):
         """Test successful support ticket creation"""
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = {"user_id": "user_123"}
             result = await service.create_support_ticket(
                 "session_123",
@@ -154,9 +140,7 @@ class TestChatbotServiceIntegration:
     async def test_create_support_ticket_invalid_session(self, mock_db):
         """Test ticket creation with invalid session"""
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = None
             with pytest.raises(ValueError, match="Invalid session"):
                 await service.create_support_ticket(
@@ -179,17 +163,13 @@ class TestChatbotServiceIntegration:
         mock_message.message = "Hello"
         mock_message.created_at = datetime.utcnow()
 
-        mock_db.query.return_value.filter.return_value.first.return_value = (
-            mock_conversation
-        )
+        mock_db.query.return_value.filter.return_value.first.return_value = mock_conversation
         mock_db.query.return_value.filter.return_value.order_by.return_value.limit.return_value.all.return_value = [
             mock_message
         ]
 
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "get_session", new_callable=AsyncMock
-        ) as mock_get:
+        with patch.object(service.session_manager, "get_session", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = {"user_id": "user_123"}
             result = await service.get_conversation_history("session_123")
 
@@ -201,9 +181,7 @@ class TestChatbotServiceIntegration:
     async def test_logout_success(self, mock_db):
         """Test successful logout"""
         service = ChatbotService(mock_db)
-        with patch.object(
-            service.session_manager, "invalidate_session", new_callable=AsyncMock
-        ) as mock_invalidate:
+        with patch.object(service.session_manager, "invalidate_session", new_callable=AsyncMock) as mock_invalidate:
             mock_invalidate.return_value = True
             result = await service.logout("session_123")
 
@@ -221,18 +199,14 @@ class TestChatbotServiceIntegration:
         assert "balance" in response.lower()
 
     @pytest.mark.asyncio
-    async def test_generate_response_history_query(
-        self, mock_db, mock_verification
-    ):
+    async def test_generate_response_history_query(self, mock_db, mock_verification):
         """Test bot response for history query"""
         mock_db.query.return_value.filter.return_value.order_by.return_value.limit.return_value.all.return_value = [
             mock_verification
         ]
 
         service = ChatbotService(mock_db)
-        response = await service._generate_response(
-            "Show my verification history", "user_123"
-        )
+        response = await service._generate_response("Show my verification history", "user_123")
 
         assert "WhatsApp" in response
         assert "completed" in response

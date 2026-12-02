@@ -1,11 +1,6 @@
 """Sprint P Phase 1 — Telegram Bot E2E Tests."""
 
 import pytest
-from unittest.mock import Mock, patch, AsyncMock
-from datetime import datetime, timedelta
-
-from app.models.user import User
-from app.models.telegram_connection import TelegramConnection
 
 
 class TestTelegramBotE2E:
@@ -14,9 +9,6 @@ class TestTelegramBotE2E:
     @pytest.mark.asyncio
     async def test_t001_bot_connection(self):
         """T-001: Bot connection flow."""
-        # User visits /telegram settings page
-        user = Mock(id="user_123", email="test@example.com")
-
         # Clicks "Connect @vrenum_sms_bot"
         connection_token = "token_abc123"
         token_ttl = 600  # 10 minutes
@@ -54,13 +46,9 @@ class TestTelegramBotE2E:
     @pytest.mark.asyncio
     async def test_t003_sms_forwarding(self):
         """T-003: SMS forwarding flow."""
-        # User creates SMS verification
-        verification_id = "verif_123"
-        phone_number = "+1234567890"
-
         # SMS code received on Vrenum number
         sms_code = "123456"
-        sms_message = f"Your verification code is: {sms_code}"
+        phone_number = "+1234567890"
 
         # Bot forwards SMS to user's Telegram
         telegram_message = {
@@ -75,16 +63,12 @@ class TestTelegramBotE2E:
     @pytest.mark.asyncio
     async def test_t004_verification_completion(self):
         """T-004: Verification completion flow."""
-        # User enters code from Telegram
-        verification_id = "verif_123"
-        sms_code = "123456"
-
         # Verification marked complete
         verification_status = "completed"
 
         # Bot sends confirmation message
         confirmation_message = {
-            "text": f"✅ Verification completed successfully!",
+            "text": "✅ Verification completed successfully!",
             "parse_mode": "HTML",
         }
 
@@ -94,9 +78,6 @@ class TestTelegramBotE2E:
     @pytest.mark.asyncio
     async def test_t005_disconnection(self):
         """T-005: Disconnection flow."""
-        # User clicks "Disconnect" on settings
-        user_id = "user_123"
-
         # TelegramConnection deleted
         telegram_connection_deleted = True
 
@@ -113,8 +94,6 @@ class TestTelegramBotE2E:
     @pytest.mark.asyncio
     async def test_telegram_token_linking_security(self):
         """Test token linking security."""
-        # Token should be one-time use
-        token = "token_abc123"
         used = False
 
         # First use
@@ -153,6 +132,7 @@ class TestTelegramBotE2E:
 
         # Extract code
         import re
+
         code_match = re.search(r"\d{6}", sms_text)
         extracted_code = code_match.group(0) if code_match else None
 
@@ -167,7 +147,7 @@ class TestTelegramBotE2E:
         # Should handle gracefully
         try:
             raise api_error
-        except Exception as e:
+        except Exception:
             error_handled = True
             assert error_handled is True
 
