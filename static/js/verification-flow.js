@@ -1106,7 +1106,26 @@ async function createVerification() {
                             if (_stockMap[slug]) _stockMap[slug].available = false;
                             window.toast && window.toast.error(`${serviceId} is out of stock. Please try a different service.`);
                         } else if (event.reason === 'insufficient_balance') {
-                            window.toast && window.toast.error('Insufficient balance. Please add credits to your wallet.');
+                            // Show detailed insufficient balance with shortfall
+                            const balance = event.current_balance || 0;
+                            const required = event.required || 0;
+                            const shortfall = event.shortfall || (required - balance);
+
+                            const msg = `Insufficient balance. You need $${shortfall.toFixed(2)} more. ` +
+                                       `Current: $${balance.toFixed(2)} | Required: $${required.toFixed(2)}`;
+
+                            if (window.toast) {
+                                window.toast.error(msg, {
+                                    duration: 8000,
+                                    action: {
+                                        label: 'Add Credits',
+                                        onClick: () => window.location.href = '/wallet'
+                                    }
+                                });
+                            } else {
+                                alert(msg + '\n\nClick OK to go to wallet.');
+                                window.location.href = '/wallet';
+                            }
                         } else {
                             window.toast && window.toast.error(msg);
                         }

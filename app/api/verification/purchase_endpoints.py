@@ -852,6 +852,9 @@ async def request_verification_stream(
             yield sse(
                 "failed",
                 reason="insufficient_balance",
+                current_balance=balance_check["current_balance"],
+                required=sms_cost,
+                shortfall=balance_check.get("shortfall", sms_cost - balance_check["current_balance"]),
                 message=(
                     f"Insufficient balance. Available: ${balance_check['current_balance']:.2f}, "
                     f"Required: ${sms_cost:.2f}"
