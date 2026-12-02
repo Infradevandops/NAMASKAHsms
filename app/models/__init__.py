@@ -1,7 +1,5 @@
 """Database models package."""
 
-from .contact_submission import ContactSubmission
-from .email_outbox import EmailOutbox
 from .activity import Activity
 from .admin_notification import AdminNotification
 from .affiliate import AffiliateApplication, AffiliateCommission, AffiliateProgram
@@ -17,30 +15,19 @@ from .api_key import APIKey  # Import from separate api_key module
 from .balance_transaction import BalanceTransaction
 from .base import Base, BaseModel
 from .carrier_analytics import CarrierAnalytics
+from .chatbot import ChatbotConversation, ChatbotFeedback, ChatbotMessage
 from .commission import CommissionTier, PayoutRequest, RevenueShare
+from .contact_submission import ContactSubmission
 from .daily_user_snapshot import DailyUserSnapshot
 from .device_token import DeviceToken
-from .dispute import Dispute
+from .email_outbox import EmailOutbox
 from .enterprise import EnterpriseAccount, EnterpriseTier
-from .financial_statement import (
-    BudgetVsActual,
-    FinancialRatio,
-    FinancialStatement,
-    OperatingMetrics,
-)
+from .financial_statement import BudgetVsActual, FinancialRatio, FinancialStatement, OperatingMetrics
 from .monthly_target import MonthlyTarget
 from .notification import Notification
-from .notification_preference import (
-    NotificationPreference,
-    NotificationPreferenceDefaults,
-)
+from .notification_preference import NotificationPreference, NotificationPreferenceDefaults
 from .price_snapshot import PriceSnapshot
-from .pricing_template import (
-    PricingHistory,
-    PricingTemplate,
-    TierPricing,
-    UserPricingAssignment,
-)
+from .pricing_template import PricingHistory, PricingTemplate, TierPricing, UserPricingAssignment
 from .provider_settlement import (
     PayoutSchedule,
     ProviderAgreement,
@@ -48,34 +35,11 @@ from .provider_settlement import (
     ProviderReconciliation,
     ProviderSettlement,
 )
-from .reconciliation_log import BalanceMismatchAlert, ReconciliationLog
-from .reseller import (
-    BulkOperation,
-    CreditAllocation,
-    ResellerAccount,
-    SubAccount,
-    SubAccountTransaction,
-)
-from .revenue_recognition import (
-    AccrualTrackingLog,
-    DeferredRevenueSchedule,
-    RevenueAdjustment,
-    RevenueRecognition,
-)
+from .reseller import BulkOperation, CreditAllocation, ResellerAccount, SubAccount, SubAccountTransaction
+from .revenue_recognition import AccrualTrackingLog, DeferredRevenueSchedule, RevenueAdjustment, RevenueRecognition
 from .subscription_tier import SubscriptionTier
-from .system import (
-    ActivityLog,
-    BannedNumber,
-    InAppNotification,
-    ServiceStatus,
-    SupportTicket,
-)
-from .tax_report import (
-    TaxExemptionCertificate,
-    TaxJurisdictionConfig,
-    TaxReport,
-    WithholdingTaxRecord,
-)
+from .system import ActivityLog, BannedNumber, InAppNotification, ServiceStatus, SupportTicket
+from .tax_report import TaxExemptionCertificate, TaxJurisdictionConfig, TaxReport, WithholdingTaxRecord
 from .telegram import TelegramConnection, TelegramForwardingRule
 from .transaction import PaymentLog, Transaction
 from .user import NotificationSettings, Referral, Subscription, User, Webhook
@@ -202,4 +166,7 @@ __all__ = [
     "UserEvent",
     "ContactSubmission",
     "EmailOutbox",
+    "ChatbotConversation",
+    "ChatbotMessage",
+    "ChatbotFeedback",
 ]

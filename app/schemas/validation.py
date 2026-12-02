@@ -20,8 +20,8 @@ class PaymentRequest(BaseModel):
         # Must be multiple of 0.01
         if round(v, 2) != v:
             raise ValueError("Amount must have max 2 decimal places")
-        if v < 1.0:
-            raise ValueError("Minimum amount is $1.00")
+        # No universal minimum - provider-specific minimums enforced server-side
+        # based on payment method, currency, and merchant account configuration
         return v
 
 
@@ -29,9 +29,7 @@ class VerificationRequest(BaseModel):
     """SMS verification request"""
 
     service: str = Field(min_length=2, max_length=50)
-    country: str = Field(
-        pattern="^[A-Z]{2}$", description="ISO 3166-1 alpha-2 country code"
-    )
+    country: str = Field(pattern="^[A-Z]{2}$", description="ISO 3166-1 alpha-2 country code")
     capability: str = Field(default="sms", pattern="^(sms|voice)$")
 
     @field_validator("service")

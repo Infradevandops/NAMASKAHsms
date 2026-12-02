@@ -19,9 +19,7 @@ from app.services.balance_service import BalanceService
         ("0.00", "0.90", False, 0.90),
     ],
 )
-async def test_purchase_affordability_uses_exact_wallet_cents(
-    balance, price, expected, shortfall
-):
+async def test_purchase_affordability_uses_exact_wallet_cents(balance, price, expected, shortfall):
     db = MagicMock()
     user = User(
         id="balance-boundary-user",
@@ -31,9 +29,7 @@ async def test_purchase_affordability_uses_exact_wallet_cents(
     )
     db.query.return_value.filter.return_value.first.return_value = user
 
-    result = await BalanceService.check_sufficient_balance(
-        user.id, float(Decimal(price)), db
-    )
+    result = await BalanceService.check_sufficient_balance(user.id, float(Decimal(price)), db)
 
     assert result["sufficient"] is expected
     assert result["current_balance"] == float(Decimal(balance))
@@ -62,12 +58,12 @@ async def test_purchase_affordability_does_not_consult_payment_provider_minimums
     assert result["current_balance"] == 0.91
     assert result["required"] == 0.90
 
+
 @pytest.mark.asyncio
 async def test_deducting_ninety_cents_from_ninety_one_cents_leaves_one_cent():
-    from unittest.mock import AsyncMock, patch
+    from unittest.mock import AsyncMock, MagicMock, patch
 
     db = MagicMock()
-    db.query.return_value.filter.return_value.first.return_value = None
     user = User(
         id="debit-boundary-user",
         email="debit@example.com",
@@ -78,14 +74,25 @@ async def test_deducting_ninety_cents_from_ninety_one_cents_leaves_one_cent():
     verification.id = "verification-boundary"
     verification.phone_number = "+15550000000"
 
+    # Mock the user query to return our user object
+    db.query.return_value.filter.return_value.first.return_value = user
+
+    # Mock the cache.set to return True (simulating first reservation attempt)
+    # and cache.delete to do nothing
+    cache_mock = MagicMock()
+    cache_mock.set = AsyncMock(return_value=True)
+    cache_mock.delete = AsyncMock()
+
     def close_scheduled_coroutine(coroutine):
         coroutine.close()
 
-    with patch(
-        "app.services.verification_status_service.mark_verification_failed",
-        new=AsyncMock(),
-    ), patch(
-        "asyncio.create_task", side_effect=close_scheduled_coroutine
+    with (
+        patch(
+            "app.services.verification_status_service.mark_verification_failed",
+            new=AsyncMock(),
+        ),
+        patch("app.core.unified_cache.cache", cache_mock),
+        patch("asyncio.create_task", side_effect=close_scheduled_coroutine),
     ):
         success, error = await BalanceService.deduct_credits_for_verification(
             db=db,
@@ -96,7 +103,7 @@ async def test_deducting_ninety_cents_from_ninety_one_cents_leaves_one_cent():
             country_code="US",
         )
 
-    assert success is True
+    assert success is True, f"Expected success, got error: {error}"
     assert error is None
     assert user.credits == Decimal("0.01")
     db.flush.assert_called_once()
