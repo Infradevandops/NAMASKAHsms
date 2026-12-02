@@ -58,12 +58,16 @@ secretGroup = 2
     '''local-jwt-secret-key''',
     '''test-jwt-secret-key-for-ci''',
     '''change-in-production''',
+    '''test-secret-key-for-ci-only''',
+    '''test-jwt-secret-key-for-ci-only''',
   ]
   paths = [
     '''\.env\.development''',
     '''.github/workflows/ci\.yml''',
     '''config/\.env\.example''',
     '''config/\.env\.production\.example''',
+    '''venv/.*''',
+    '''\.venv/.*''',
   ]
 
 # Global allowlist — single regexes array (TOML does not allow duplicate keys)
