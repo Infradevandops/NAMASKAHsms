@@ -3,8 +3,11 @@
 import secrets
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
-from app.core.cache import cache
-from app.core.monitoring import logger
+from app.core.cache import get_cache_manager
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
+cache = get_cache_manager()
 
 
 class ChatbotSessionManager:

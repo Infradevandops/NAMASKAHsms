@@ -13,8 +13,10 @@ from app.models.chatbot import (
 )
 from app.models.user import User
 from app.models.verification import Verification
-from app.core.monitoring import logger
-from app.core.cache import cache
+from app.core.logging import get_logger
+from app.core.cache import get_cache_manager
+
+logger = get_logger(__name__)
 
 
 class ChatbotService:

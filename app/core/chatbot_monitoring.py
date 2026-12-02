@@ -1,7 +1,9 @@
 """Chatbot Monitoring - Prometheus metrics and Sentry integration"""
 
 from prometheus_client import Counter, Histogram, Gauge
-from app.core.monitoring import logger
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 import time
 from functools import wraps
 
