@@ -39,11 +39,15 @@ jobs:
           fetch-depth: 0
       - name: Install Gitleaks
         run: |
-          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download"
+          curl -fsSL "$GITLEAKS_URL/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz" \
+            -o /tmp/gitleaks.tar.gz
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp
           sudo install /tmp/gitleaks /usr/local/bin/gitleaks
       - name: Scan repository
-        run: gitleaks detect --source . --config tools/gitleaks.toml --verbose
+        run: |
+          gitleaks detect --source . --config tools/gitleaks.toml \
+            --verbose --skip-path venv --skip-path .venv
 
   code-quality:
     name: Python Code Quality
