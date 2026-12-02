@@ -109,6 +109,8 @@ class User(BaseModel):
     whitelabel_domains = relationship("WhitelabelDomain", back_populates="user")
     whitelabel_branding = relationship("WhitelabelBranding", back_populates="user", uselist=False)
     whitelabel_email_templates = relationship("WhitelabelEmailTemplate", back_populates="user")
+    support_tickets = relationship("SupportTicket", back_populates="user")
+    chatbot_conversations = relationship("ChatbotConversation", back_populates="user")
 
     def __repr__(self) -> str:
         return f"<User email={self.email}>"

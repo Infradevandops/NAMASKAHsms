@@ -6,13 +6,20 @@ Tests driver.js integration and tour functionality
 import time
 
 import pytest
-from selenium import webdriver
-from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+
+try:
+    from selenium import webdriver
+    from selenium.common.exceptions import TimeoutException
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support import expected_conditions as EC
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    SELENIUM_AVAILABLE = True
+except ImportError:
+    SELENIUM_AVAILABLE = False
 
 
+@pytest.mark.skipif(not SELENIUM_AVAILABLE, reason="selenium not installed")
 class TestOnboardingTour:
     """Test suite for driver.js onboarding tour"""
 
@@ -62,9 +69,7 @@ class TestOnboardingTour:
 
         # Check if driver.js popover exists
         try:
-            popover = WebDriverWait(browser, 5).until(
-                EC.presence_of_element_located((By.CLASS_NAME, "driver-popover"))
-            )
+            popover = WebDriverWait(browser, 5).until(EC.presence_of_element_located((By.CLASS_NAME, "driver-popover")))
             assert popover.is_displayed(), "Tour popover should be visible"
             print("✓ Tour auto-started successfully")
         except TimeoutException:
@@ -149,9 +154,7 @@ class TestOnboardingTour:
             assert len(popovers) == 0, "Tour should be closed after skip"
 
             # Verify localStorage flag
-            completed = browser.execute_script(
-                "return localStorage.getItem('onboarding_tour_completed')"
-            )
+            completed = browser.execute_script("return localStorage.getItem('onboarding_tour_completed')")
             assert completed == "true", "Tour completion should be cached"
             print("✓ Skip button works and marks completion")
         except Exception as e:
@@ -167,21 +170,17 @@ class TestOnboardingTour:
             steps_count = 0
             while True:
                 try:
-                    next_btn = browser.find_element(
-                        By.CLASS_NAME, "driver-popover-next-btn"
-                    )
+                    next_btn = browser.find_element(By.CLASS_NAME, "driver-popover-next-btn")
                     next_btn.click()
                     steps_count += 1
                     time.sleep(0.3)
-                except:
+                except Exception:
                     # No more next button, try done button
                     try:
-                        done_btn = browser.find_element(
-                            By.CLASS_NAME, "driver-popover-next-btn"
-                        )
+                        done_btn = browser.find_element(By.CLASS_NAME, "driver-popover-next-btn")
                         done_btn.click()
                         break
-                    except:
+                    except Exception:
                         break
 
             time.sleep(1)
@@ -247,17 +246,13 @@ class TestOnboardingTour:
         time.sleep(2)
 
         try:
-            popover = WebDriverWait(browser, 5).until(
-                EC.presence_of_element_located((By.CLASS_NAME, "driver-popover"))
-            )
+            popover = WebDriverWait(browser, 5).until(EC.presence_of_element_located((By.CLASS_NAME, "driver-popover")))
 
             # Check popover is within viewport
             popover_width = popover.size["width"]
             viewport_width = browser.execute_script("return window.innerWidth")
 
-            assert (
-                popover_width <= viewport_width
-            ), "Popover should fit in mobile viewport"
+            assert popover_width <= viewport_width, "Popover should fit in mobile viewport"
             print("✓ Mobile responsive works")
         except Exception as e:
             pytest.fail(f"Mobile responsive test failed: {str(e)}")
@@ -266,9 +261,7 @@ class TestOnboardingTour:
         """Test: Verify driver.js library loaded"""
         browser = authenticated_session
 
-        driver_loaded = browser.execute_script(
-            "return typeof window.driver !== 'undefined'"
-        )
+        driver_loaded = browser.execute_script("return typeof window.driver !== 'undefined'")
         assert driver_loaded, "driver.js should be loaded"
         print("✓ driver.js library loaded")
 
@@ -276,9 +269,7 @@ class TestOnboardingTour:
         """Test: Verify onboarding tour module loaded"""
         browser = authenticated_session
 
-        tour_loaded = browser.execute_script(
-            "return typeof window.onboardingTour !== 'undefined'"
-        )
+        tour_loaded = browser.execute_script("return typeof window.onboardingTour !== 'undefined'")
         assert tour_loaded, "onboardingTour module should be loaded"
         print("✓ onboardingTour module loaded")
 
@@ -296,9 +287,7 @@ class TestOnboardingTour:
             time.sleep(2)  # Wait for backend call
 
             # Check backend status
-            token = browser.execute_script(
-                "return localStorage.getItem('access_token')"
-            )
+            token = browser.execute_script("return localStorage.getItem('access_token')")
 
             # Make API call via browser
             completed = browser.execute_script(
