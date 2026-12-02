@@ -1,5 +1,7 @@
 """Sprint P Phase 1 — Telegram Bot E2E Tests."""
 
+from datetime import datetime
+
 import pytest
 
 
