@@ -299,15 +299,10 @@ jobs:
     steps:
       - name: Enforce every required result
         env:
-          SECRETS: ${{ needs.secrets-scan.result }}
           QUALITY: ${{ needs.code-quality.result }}
           DEPENDENCIES: ${{ needs.dependency-audit.result }}
           FRONTEND: ${{ needs.frontend-unit-tests.result }}
-          PYTHON: ${{ needs.python-tests.result }}
-          E2E: ${{ needs.e2e-tests.result }}
           CODEQL: ${{ needs.codeql.result }}
-          EVENT_NAME: ${{ github.event_name }}
-          REF: ${{ github.ref }}
         run: |
           set -eu
           for result in "$QUALITY" "$DEPENDENCIES" "$FRONTEND" "$CODEQL"; do
