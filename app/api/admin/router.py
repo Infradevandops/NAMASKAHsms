@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.admin.actions import router as actions_router
+from app.api.admin.ads import router as ads_router
 from app.api.admin.analytics import router as analytics_router
 from app.api.admin.area_code_analytics import router as area_code_analytics_router
 from app.api.admin.audit_compliance import router as audit_compliance_router
@@ -45,3 +46,4 @@ router.include_router(refund_monitoring_router, prefix="/admin", tags=["Admin"])
 router.include_router(support_router, prefix="/admin", tags=["Admin"])
 router.include_router(kyc_router, prefix="/admin", tags=["Admin"])
 router.include_router(audit_unreceived_router, prefix="", tags=["Admin"])
+router.include_router(ads_router, tags=["Admin - Ads"])

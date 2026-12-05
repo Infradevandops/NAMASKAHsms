@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRENUM | Ads Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/admin_premium.css">
+    <style>
+        .tab-menu { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px; }
+        .tab-btn { background: none; border: none; padding: 10px 20px; color: var(--admin-text-muted); font-size: 14px; font-weight: 500; cursor: pointer; border-radius: 8px; transition: 0.2s; }
+        .tab-btn:hover { background: rgba(255,255,255,0.05); color: var(--admin-text); }
+        .tab-btn.active { background: var(--admin-accent); color: white; }
+        .tab-page { display: none; }
+        .tab-page.active { display: block; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .status-badge {
+            display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+        }
+        .status-active   { background: rgba(76,175,80,0.2);  color: #4CAF50; }
+        .status-draft    { background: rgba(255,193,7,0.2);   color: #FFC107; }
+        .status-paused   { background: rgba(33,150,243,0.2);  color: #2196F3; }
+        .status-rejected { background: rgba(244,67,54,0.2);   color: #F44336; }
+        .status-archived { background: rgba(158,158,158,0.2); color: #9E9E9E; }
+
+        .ad-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px; padding: 18px; display: flex; gap: 16px; align-items: flex-start;
+        }
+        .ad-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: rgba(255,255,255,0.05); }
+        .ad-card-body { flex: 1; min-width: 0; }
+        .ad-card-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .ad-card-meta  { font-size: 12px; color: var(--admin-text-muted); margin-bottom: 8px; }
+        .ad-card-body-text { font-size: 13px; color: var(--admin-text-muted); margin-bottom: 10px; white-space: pre-wrap; }
+        .ad-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn-xs { padding: 4px 12px; font-size: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; }
+        .btn-publish  { background: #4CAF50; color: white; }
+        .btn-pause    { background: #2196F3; color: white; }
+        .btn-reject   { background: #F44336; color: white; }
+        .btn-archive  { background: rgba(255,255,255,0.1); color: var(--admin-text-muted); }
+        .btn-edit     { background: rgba(255,255,255,0.08); color: var(--admin-text); }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { margin: 0 0 20px; font-size: 18px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; color: var(--admin-text-muted); margin-bottom: 5px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 9px 12px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: inherit;
+            font-size: 13px; font-family: inherit; box-sizing: border-box;
+        }
+        .form-group textarea { min-height: 90px; resize: vertical; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+        #ads-grid { display: grid; gap: 14px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--admin-text-muted); }
+    </style>
+</head>
+<body class="premium-admin">
+<div class="admin-v2-container">
+    {% include 'admin/header.html' %}
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="margin:0; font-size:22px;">📢 Ads Portal</h2>
+        <button class="tab-btn active" style="background:var(--admin-accent); color:white;" onclick="openCreateModal()">+ New Platform Ad</button>
+    </div>
+
+    <!-- Stats row -->
+    <div class="dashboard-grid" style="margin-bottom:24px;" id="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Ads</div><div class="stat-value" id="s-total">--</div></div>
+        <div class="stat-card"><div class="stat-label">Active</div><div class="stat-value" id="s-active">--</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-value" id="s-pending">--</div></div>
+        <div class="stat-card"><div class="stat-label">Platform Ads</div><div class="stat-value" id="s-platform">--</div></div>
+        <div class="stat-card"><div class="stat-label">User Ads</div><div class="stat-value" id="s-user">--</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-menu">
+        <button class="tab-btn active" onclick="switchTab('all', this)">All Ads</button>
+        <button class="tab-btn" onclick="switchTab('platform', this)">Platform Ads</button>
+        <button class="tab-btn" onclick="switchTab('user', this)">User Ads</button>
+        <button class="tab-btn" onclick="switchTab('pending', this)">⏳ Pending Review</button>
+    </div>
+
+    <!-- Filter bar -->
+    <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+        <select id="filter-status" onchange="loadAds()" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:white; padding:7px 12px; border-radius:8px; font-size:13px;">
+            <option value="">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="rejected">Rejected</option>
+            <option value="archived">Archived</option>
+        </select>
+    </div>
+
+    <div id="ads-grid"><div class="empty-state">Loading ads...</div></div>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-overlay" id="ad-modal">
+    <div class="modal-box">
+        <h3 id="modal-title">New Platform Ad</h3>
+        <input type="hidden" id="edit-ad-id">
+
+        <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="f-title" placeholder="Ad headline">
+        </div>
+        <div class="form-group">
+            <label>Body / Copy *</label>
+            <textarea id="f-body" placeholder="Ad body text — supports multiple paragraphs"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Profile / Display Name</label>
+            <input type="text" id="f-profile-name" placeholder="e.g. Vrenum SMS">
+        </div>
+        <div class="form-group">
+            <label>Image URL</label>
+            <input type="url" id="f-image-url" placeholder="https://...">
+        </div>
+        <div class="form-group">
+            <label>CTA Button Text</label>
+            <input type="text" id="f-cta-text" placeholder="e.g. Get Started Free">
+        </div>
+        <div class="form-group">
+            <label>CTA Destination URL</label>
+            <input type="url" id="f-cta-url" placeholder="https://vrenum.app">
+        </div>
+        <div class="form-group">
+            <label>Target Platforms (comma-separated)</label>
+            <input type="text" id="f-platforms" placeholder="facebook,instagram,x,linkedin">
+        </div>
+        <div class="form-group">
+            <label>Target Audience / Tags</label>
+            <input type="text" id="f-audience" placeholder="developers, startups, 18-35">
+        </div>
+        <div class="form-group">
+            <label>Expires At (optional)</label>
+            <input type="datetime-local" id="f-expires">
+        </div>
+
+        <div class="form-actions">
+            <button class="btn-xs btn-archive" onclick="closeModal()">Cancel</button>
+            <button class="btn-xs btn-publish" onclick="saveAd()">Save Ad</button>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="reject-modal">
+    <div class="modal-box" style="width:400px;">
+        <h3>Reject Ad</h3>
+        <input type="hidden" id="reject-ad-id">
+        <div class="form-group">
+            <label>Reason *</label>
+            <textarea id="reject-note" placeholder="Explain why this ad is rejected..."></textarea>
+        </div>
+        <div class="form-actions">
+            <button class="btn-xs btn-archive" onclick="closeRejectModal()">Cancel</button>
+            <button class="btn-xs btn-reject" onclick="confirmReject()">Reject</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const token = () => localStorage.getItem('token') || localStorage.getItem('access_token');
+const headers = () => ({ 'Authorization': `Bearer ${token()}`, 'Content-Type': 'application/json' });
+
+let currentTab = 'all';
+
+async function loadStats() {
+    const r = await fetch('/admin/ads/stats/summary', { headers: headers() });
+    if (!r.ok) return;
+    const d = await r.json();
+    document.getElementById('s-total').textContent    = d.total;
+    document.getElementById('s-active').textContent   = d.active;
+    document.getElementById('s-pending').textContent  = d.pending_review;
+    document.getElementById('s-platform').textContent = d.platform_ads;
+    document.getElementById('s-user').textContent     = d.user_ads;
+}
+
+async function loadAds() {
+    const status = document.getElementById('filter-status').value;
+    let url = '/admin/ads?size=100';
+    if (currentTab === 'platform') url += '&ad_type=platform';
+    if (currentTab === 'user')     url += '&ad_type=user';
+    if (currentTab === 'pending')  url += '&ad_type=user&status=draft';
+    if (status) url += `&status=${status}`;
+
+    const r = await fetch(url, { headers: headers() });
+    if (!r.ok) { document.getElementById('ads-grid').innerHTML = '<div class="empty-state">Failed to load ads.</div>'; return; }
+    const d = await r.json();
+    renderAds(d.items);
+}
+
+function renderAds(ads) {
+    const grid = document.getElementById('ads-grid');
+    if (!ads.length) { grid.innerHTML = '<div class="empty-state">No ads found.</div>'; return; }
+
+    grid.innerHTML = ads.map(ad => `
+        <div class="ad-card">
+            ${ad.image_url ? `<img src="${ad.image_url}" alt="ad image" onerror="this.style.display='none'">` : '<div style="width:80px;height:80px;border-radius:8px;background:rgba(255,255,255,0.05);flex-shrink:0;"></div>'}
+            <div class="ad-card-body">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                    <span class="ad-card-title">${esc(ad.title)}</span>
+                    <span class="status-badge status-${ad.status}">${ad.status}</span>
+                    <span style="font-size:11px; color:var(--admin-text-muted); margin-left:auto;">${ad.ad_type === 'platform' ? '🏢 Platform' : '👤 User'}</span>
+                </div>
+                <div class="ad-card-meta">
+                    ${ad.profile_name ? `<strong>${esc(ad.profile_name)}</strong> · ` : ''}
+                    ${ad.platforms ? `📡 ${esc(ad.platforms)} · ` : ''}
+                    👁 ${ad.impressions} · 🖱 ${ad.clicks}
+                    ${ad.cta_text ? ` · <a href="${esc(ad.cta_url||'#')}" target="_blank" style="color:var(--admin-accent);">${esc(ad.cta_text)}</a>` : ''}
+                </div>
+                <div class="ad-card-body-text">${esc(ad.body).substring(0, 200)}${ad.body.length > 200 ? '…' : ''}</div>
+                ${ad.review_note ? `<div style="font-size:12px; color:#F44336; margin-bottom:8px;">⚠ ${esc(ad.review_note)}</div>` : ''}
+                <div class="ad-card-actions">
+                    ${ad.status !== 'active'   ? `<button class="btn-xs btn-publish" onclick="publishAd('${ad.id}')">Publish</button>` : ''}
+                    ${ad.status === 'active'   ? `<button class="btn-xs btn-pause"   onclick="pauseAd('${ad.id}')">Pause</button>` : ''}
+                    ${ad.status !== 'rejected' && ad.status !== 'archived' ? `<button class="btn-xs btn-reject"  onclick="openRejectModal('${ad.id}')">Reject</button>` : ''}
+                    ${ad.status !== 'archived' ? `<button class="btn-xs btn-archive" onclick="archiveAd('${ad.id}')">Archive</button>` : ''}
+                    <button class="btn-xs btn-edit" onclick="openEditModal(${JSON.stringify(ad).replace(/"/g,'&quot;')})">Edit</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function switchTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadAds();
+}
+
+// ── CRUD ──────────────────────────────────────────────────────────────────────
+
+function openCreateModal() {
+    document.getElementById('modal-title').textContent = 'New Platform Ad';
+    document.getElementById('edit-ad-id').value = '';
+    ['f-title','f-body','f-profile-name','f-image-url','f-cta-text','f-cta-url','f-platforms','f-audience','f-expires'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ad-modal').classList.add('open');
+}
+
+function openEditModal(ad) {
+    document.getElementById('modal-title').textContent = 'Edit Ad';
+    document.getElementById('edit-ad-id').value = ad.id;
+    document.getElementById('f-title').value        = ad.title || '';
+    document.getElementById('f-body').value         = ad.body || '';
+    document.getElementById('f-profile-name').value = ad.profile_name || '';
+    document.getElementById('f-image-url').value    = ad.image_url || '';
+    document.getElementById('f-cta-text').value     = ad.cta_text || '';
+    document.getElementById('f-cta-url').value      = ad.cta_url || '';
+    document.getElementById('f-platforms').value    = ad.platforms || '';
+    document.getElementById('f-audience').value     = ad.target_audience || '';
+    document.getElementById('f-expires').value      = ad.expires_at ? ad.expires_at.slice(0,16) : '';
+    document.getElementById('ad-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('ad-modal').classList.remove('open'); }
+
+async function saveAd() {
+    const id = document.getElementById('edit-ad-id').value;
+    const payload = {
+        title:           document.getElementById('f-title').value.trim(),
+        body:            document.getElementById('f-body').value.trim(),
+        profile_name:    document.getElementById('f-profile-name').value.trim() || null,
+        image_url:       document.getElementById('f-image-url').value.trim() || null,
+        cta_text:        document.getElementById('f-cta-text').value.trim() || null,
+        cta_url:         document.getElementById('f-cta-url').value.trim() || null,
+        platforms:       document.getElementById('f-platforms').value.trim() || null,
+        target_audience: document.getElementById('f-audience').value.trim() || null,
+        expires_at:      document.getElementById('f-expires').value || null,
+    };
+    if (!payload.title || !payload.body) { alert('Title and body are required.'); return; }
+
+    const url    = id ? `/admin/ads/${id}` : '/admin/ads';
+    const method = id ? 'PATCH' : 'POST';
+    const r = await fetch(url, { method, headers: headers(), body: JSON.stringify(payload) });
+    if (!r.ok) { alert('Failed to save ad.'); return; }
+    closeModal();
+    loadAds();
+    loadStats();
+}
+
+async function publishAd(id) {
+    await fetch(`/admin/ads/${id}/publish`, { method: 'POST', headers: headers() });
+    loadAds(); loadStats();
+}
+
+async function pauseAd(id) {
+    await fetch(`/admin/ads/${id}/pause`, { method: 'POST', headers: headers() });
+    loadAds(); loadStats();
+}
+
+async function archiveAd(id) {
+    if (!confirm('Archive this ad?')) return;
+    await fetch(`/admin/ads/${id}`, { method: 'DELETE', headers: headers() });
+    loadAds(); loadStats();
+}
+
+function openRejectModal(id) {
+    document.getElementById('reject-ad-id').value = id;
+    document.getElementById('reject-note').value = '';
+    document.getElementById('reject-modal').classList.add('open');
+}
+function closeRejectModal() { document.getElementById('reject-modal').classList.remove('open'); }
+
+async function confirmReject() {
+    const id   = document.getElementById('reject-ad-id').value;
+    const note = document.getElementById('reject-note').value.trim();
+    if (!note) { alert('Please provide a rejection reason.'); return; }
+    await fetch(`/admin/ads/${id}/reject`, { method: 'POST', headers: headers(), body: JSON.stringify({ note }) });
+    closeRejectModal();
+    loadAds(); loadStats();
+}
+
+// ── Util ──────────────────────────────────────────────────────────────────────
+function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.addEventListener('DOMContentLoaded', () => { loadStats(); loadAds(); });
+</script>
+</body>
+</html>

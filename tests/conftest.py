@@ -13,11 +13,8 @@ from sqlalchemy.pool import StaticPool
 from app.core.database import Base, get_db
 from app.core.dependencies import get_current_user_id
 from app.models.activity import Activity
-from app.models.affiliate import (
-    AffiliateApplication,
-    AffiliateCommission,
-    AffiliateProgram,
-)
+from app.models.ads import Ad
+from app.models.affiliate import AffiliateApplication, AffiliateCommission, AffiliateProgram
 from app.models.api_key import APIKey
 from app.models.audit_log import AuditLog
 from app.models.balance_transaction import BalanceTransaction
@@ -33,13 +30,7 @@ from app.models.notification_preference import NotificationPreference
 from app.models.pricing_template import PricingTemplate
 from app.models.purchase_outcome import PurchaseOutcome
 from app.models.refund import Refund
-from app.models.reseller import (
-    BulkOperation,
-    CreditAllocation,
-    ResellerAccount,
-    SubAccount,
-    SubAccountTransaction,
-)
+from app.models.reseller import BulkOperation, CreditAllocation, ResellerAccount, SubAccount, SubAccountTransaction
 from app.models.subscription_tier import SubscriptionTier
 from app.models.transaction import PaymentLog, Transaction
 from app.models.user import User
@@ -103,9 +94,7 @@ def db_session(db):
 @pytest.fixture
 def client(engine):
     def override_get_db():
-        TestingSessionLocal = sessionmaker(
-            autocommit=False, autoflush=False, bind=engine
-        )
+        TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
         session = TestingSessionLocal()
         try:
             yield session
@@ -315,9 +304,7 @@ def test_transaction(db, test_user):
 
 def _make_client_with_user(engine, user_id):
     def override_get_db():
-        TestingSessionLocal = sessionmaker(
-            autocommit=False, autoflush=False, bind=engine
-        )
+        TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
         session = TestingSessionLocal()
         try:
             yield session
@@ -443,7 +430,77 @@ def mock_provider_router(monkeypatch):
     mock_router.purchase_with_failover = AsyncMock(return_value=mock_purchase_result)
 
     # Patch ProviderRouter class
-    monkeypatch.setattr(
-        "app.api.verification.purchase_endpoints.ProviderRouter", lambda: mock_router
-    )
+    monkeypatch.setattr("app.api.verification.purchase_endpoints.ProviderRouter", lambda: mock_router)
     return mock_router
+
+
+# ── Ads fixtures ──────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def draft_platform_ad(db, admin_user):
+    """Create a draft platform ad."""
+    ad = Ad(
+        created_by=admin_user.id,
+        ad_type="platform",
+        title="Test Platform Ad",
+        body="Test body for platform ad",
+        status="draft",
+    )
+    db.add(ad)
+    db.commit()
+    db.refresh(ad)
+    return ad
+
+
+@pytest.fixture
+def active_platform_ad(db, admin_user):
+    """Create an active platform ad."""
+    ad = Ad(
+        created_by=admin_user.id,
+        ad_type="platform",
+        title="Active Platform Ad",
+        body="Active platform ad body",
+        status="active",
+        is_public=True,
+        published_at=datetime.now(timezone.utc),
+    )
+    db.add(ad)
+    db.commit()
+    db.refresh(ad)
+    return ad
+
+
+@pytest.fixture
+def draft_user_ad(db, test_user):
+    """Create a draft user ad."""
+    ad = Ad(
+        created_by=test_user.id,
+        ad_type="user",
+        title="My Personal Ad",
+        body="My personal ad body",
+        status="draft",
+        is_public=True,
+    )
+    db.add(ad)
+    db.commit()
+    db.refresh(ad)
+    return ad
+
+
+@pytest.fixture
+def active_user_ad(db, test_user):
+    """Create an active user ad."""
+    ad = Ad(
+        created_by=test_user.id,
+        ad_type="user",
+        title="Active User Ad",
+        body="Active user ad body",
+        status="active",
+        is_public=True,
+        published_at=datetime.now(timezone.utc),
+    )
+    db.add(ad)
+    db.commit()
+    db.refresh(ad)
+    return ad

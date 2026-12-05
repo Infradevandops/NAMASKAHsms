@@ -173,6 +173,11 @@ class Settings(BaseSettings):
     max_file_size: int = 10 * 1024 * 1024  # 10MB
     upload_dir: str = "uploads"
 
+    # Ads portal settings
+    ads_require_review: bool = False  # Auto-publish user ads (no admin review)
+    max_ad_image_size_mb: int = 5
+    ad_image_allowed_types: str = "image/jpeg,image/png,image/webp"
+
     # Pagination
     default_page_size: int = 20
     max_page_size: int = 100
