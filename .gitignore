@@ -146,3 +146,6 @@ docs/artifacts/
 # NOTE: docs/features/FEATURES.md is COMMITTED (not ignored)
 # It is the authoritative feature inventory and should be versioned with releases.
 # See FEATURES.md header for maintenance process.
+
+# Dependency files
+requirements.txt
