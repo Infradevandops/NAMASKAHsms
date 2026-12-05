@@ -19,7 +19,7 @@ from app.schemas.ads import (
     AdUpdateRequest,
 )
 
-router = APIRouter(prefix="/admin/ads", tags=["Admin - Ads"])
+router = APIRouter(prefix="/ads", tags=["Admin - Ads"])
 
 
 # ── HTML page ────────────────────────────────────────────────────────────────

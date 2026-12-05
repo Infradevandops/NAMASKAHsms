@@ -11,7 +11,7 @@ class TestAdminAdsEndpoints:
     def test_create_platform_ad_success(self, authenticated_admin_client, admin_user):
         """Admin can create a platform ad."""
         response = authenticated_admin_client.post(
-            "/admin/ads",
+            "/api/admin/ads",
             json={
                 "title": "New Platform Ad",
                 "body": "Platform ad body",
@@ -30,7 +30,7 @@ class TestAdminAdsEndpoints:
     def test_create_ad_requires_admin(self, authenticated_client):
         """Non-admin cannot create ads."""
         response = authenticated_client.post(
-            "/admin/ads",
+            "/api/admin/ads",
             json={
                 "title": "Test Ad",
                 "body": "Test body",
@@ -50,7 +50,7 @@ class TestAdminAdsEndpoints:
         db.add(ad1)
         db.commit()
 
-        response = authenticated_admin_client.get("/admin/ads?ad_type=platform")
+        response = authenticated_admin_client.get("/api/admin/ads?ad_type=platform")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1
@@ -68,7 +68,7 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.get("/admin/ads?status=draft")
+        response = authenticated_admin_client.get("/api/admin/ads?status=draft")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1
@@ -86,7 +86,7 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.post(f"/admin/ads/{ad.id}/publish")
+        response = authenticated_admin_client.post(f"/api/admin/ads/{ad.id}/publish")
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "active"
@@ -108,7 +108,7 @@ class TestAdminAdsEndpoints:
         db.commit()
 
         before = datetime.now(timezone.utc)
-        authenticated_admin_client.post(f"/admin/ads/{ad.id}/publish")
+        authenticated_admin_client.post(f"/api/admin/ads/{ad.id}/publish")
         after = datetime.now(timezone.utc)
 
         db.refresh(ad)
@@ -127,7 +127,7 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.post(f"/admin/ads/{ad.id}/pause")
+        response = authenticated_admin_client.post(f"/api/admin/ads/{ad.id}/pause")
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "paused"
@@ -145,7 +145,7 @@ class TestAdminAdsEndpoints:
         db.commit()
 
         response = authenticated_admin_client.post(
-            f"/admin/ads/{ad.id}/reject",
+            f"/api/admin/ads/{ad.id}/reject",
             json={"note": ""},
         )
         assert response.status_code == 422  # Validation error
@@ -163,7 +163,7 @@ class TestAdminAdsEndpoints:
         db.commit()
 
         response = authenticated_admin_client.post(
-            f"/admin/ads/{ad.id}/reject",
+            f"/api/admin/ads/{ad.id}/reject",
             json={"note": "Inappropriate content"},
         )
         assert response.status_code == 200
@@ -184,7 +184,7 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.delete(f"/admin/ads/{ad.id}")
+        response = authenticated_admin_client.delete(f"/api/admin/ads/{ad.id}")
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "archived"
@@ -202,7 +202,7 @@ class TestAdminAdsEndpoints:
         db.commit()
 
         response = authenticated_admin_client.patch(
-            f"/admin/ads/{ad.id}",
+            f"/api/admin/ads/{ad.id}",
             json={"title": "New Title"},
         )
         assert response.status_code == 200
@@ -222,7 +222,7 @@ class TestAdminAdsEndpoints:
         db.commit()
 
         response = authenticated_admin_client.patch(
-            f"/admin/ads/{ad.id}",
+            f"/api/admin/ads/{ad.id}",
             json={"platforms": "facebook,instagram,x"},
         )
         assert response.status_code == 200
@@ -243,7 +243,7 @@ class TestAdminAdsEndpoints:
             db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.get("/admin/ads/stats/summary")
+        response = authenticated_admin_client.get("/api/admin/ads/stats/summary")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 3
@@ -262,7 +262,7 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.get("/admin/ads/stats/summary")
+        response = authenticated_admin_client.get("/api/admin/ads/stats/summary")
         assert response.status_code == 200
         data = response.json()
         assert data["pending_review"] >= 1
@@ -270,7 +270,7 @@ class TestAdminAdsEndpoints:
     def test_unauthenticated_create_returns_401(self, client):
         """Unauthenticated request returns 401."""
         response = client.post(
-            "/admin/ads",
+            "/api/admin/ads",
             json={"title": "Test", "body": "Body"},
         )
         assert response.status_code == 401
@@ -278,20 +278,20 @@ class TestAdminAdsEndpoints:
     def test_non_admin_create_returns_403(self, authenticated_client):
         """Non-admin user returns 403."""
         response = authenticated_client.post(
-            "/admin/ads",
+            "/api/admin/ads",
             json={"title": "Test", "body": "Body"},
         )
         assert response.status_code == 403
 
     def test_publish_nonexistent_ad_returns_404(self, authenticated_admin_client):
         """Publishing nonexistent ad returns 404."""
-        response = authenticated_admin_client.post("/admin/ads/nonexistent/publish")
+        response = authenticated_admin_client.post("/api/admin/ads/nonexistent/publish")
         assert response.status_code == 404
 
     def test_reject_nonexistent_ad_returns_404(self, authenticated_admin_client):
         """Rejecting nonexistent ad returns 404."""
         response = authenticated_admin_client.post(
-            "/admin/ads/nonexistent/reject",
+            "/api/admin/ads/nonexistent/reject",
             json={"note": "Test"},
         )
         assert response.status_code == 404
@@ -309,7 +309,7 @@ class TestAdminAdsEndpoints:
             db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.get("/admin/ads?page=1&size=2")
+        response = authenticated_admin_client.get("/api/admin/ads?page=1&size=2")
         assert response.status_code == 200
         data = response.json()
         assert len(data["items"]) <= 2
@@ -317,7 +317,7 @@ class TestAdminAdsEndpoints:
 
     def test_list_returns_correct_total(self, authenticated_admin_client, db, admin_user):
         """List endpoint returns correct total count."""
-        initial_count = authenticated_admin_client.get("/admin/ads").json()["total"]
+        initial_count = authenticated_admin_client.get("/api/admin/ads").json()["total"]
 
         ad = Ad(
             created_by=admin_user.id,
@@ -328,7 +328,7 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        response = authenticated_admin_client.get("/admin/ads")
+        response = authenticated_admin_client.get("/api/admin/ads")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == initial_count + 1
