@@ -1,3 +1,6 @@
+import os
+os.environ["TESTING"] = "1"
+
 """Test configuration and fixtures."""
 
 import uuid
