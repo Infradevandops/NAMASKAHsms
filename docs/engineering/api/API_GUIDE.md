@@ -1,22 +1,18 @@
-# Namaskah SMS API Guide
+# Vrenum SMS API Guide
 
-**Version**: 4.6.0
-**Last Updated**: May 7, 2026
+**Version**: 4.9.0
+**Last Updated**: November 28, 2026
+**Status**: Current Implementation
 
 ---
 
 ## API Versions
 
 ### Current Version (v1)
-- **Base URL**: `/api/v1`
+- **Base URL**: `/api/v1` and `/api`
 - **Status**: Stable
 - **Documentation**: Use this guide for all new integrations.
-
-### Legacy API (Deprecated)
-- **Base URL**: `/api` (various endpoints)
-- **Status**: Deprecated
-- **End of Life**: v5.0
-- **Note**: All legacy endpoints will return a `Deprecation-Warning` header. Please migrate to `/api/v1`.
+- **Note**: Both `/api/v1` and `/api` prefixes are supported for backward compatibility.
 
 ---
 
@@ -30,8 +26,10 @@ Authorization: Bearer <token>
 ```
 
 ### Token Expiry
-- Access tokens expire after 24 hours
+- Access tokens expire after 15 minutes
 - Refresh tokens expire after 7 days
+- Idle timeout: 1 hour (session invalidation)
+- Tokens stored in HttpOnly cookies (secure)
 
 ---
 
@@ -75,6 +73,7 @@ Authorization: Bearer <token>
 ### Verification
 
 #### Create Verification
+- **POST** `/api/verify/create` or `/api/v1/verify/create`
 - **Body**:
   ```json
   {
@@ -105,25 +104,52 @@ Authorization: Bearer <token>
 ### Billing
 
 #### Add Credits
-- **POST** `/api/v1/billing/add-credits`
+- **POST** `/api/wallet/paystack/initialize`
 - **Auth**: Required
 - **Body**: `{"amount": 50}`
+- **Response**: Paystack authorization URL
+
+#### Verify Payment
+- **POST** `/api/wallet/paystack/verify`
+- **Auth**: Required
+- **Body**: `{"reference": "paystack_reference"}`
 - **Response**: Transaction object
 
 #### Get Balance
-- **GET** `/api/v1/user/balance`
+- **GET** `/api/wallet/balance`
 - **Auth**: Required
-- **Response**: Balance object
+- **Response**: Balance object with current credits
+
+#### Transaction History
+- **GET** `/api/wallet/transactions`
+- **Auth**: Required
+- **Response**: List of transactions
 
 ### System
 
 #### Health Check
-- **GET** `/api/v1/system/health`
+- **GET** `/api/system/health` or `/health`
 - **Response**: Health status
 
 #### Get Countries
-- **GET** `/api/v1/countries/`
-- **Response**: List of countries
+- **GET** `/api/countries`
+- **Response**: List of countries with services
+
+#### Get Services
+- **GET** `/api/services`
+- **Query**: `?country=US`
+- **Response**: List of available services with pricing
+
+#### Get User Profile
+- **GET** `/api/user/profile`
+- **Auth**: Required
+- **Response**: User object with tier and preferences
+
+#### Update User Settings
+- **POST** `/api/user/settings`
+- **Auth**: Required
+- **Body**: User preferences
+- **Response**: Updated user object
 
 ---
 
