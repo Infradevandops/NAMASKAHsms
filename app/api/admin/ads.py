@@ -1,6 +1,7 @@
 """Admin ads portal — manage platform ads and moderate user ads."""
 
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse

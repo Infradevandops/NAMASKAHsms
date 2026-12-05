@@ -1,11 +1,11 @@
 """User event tracking model for analytics and monitoring."""
 
+import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import JSON, Column, DateTime, Index, String, Text, event
+from sqlalchemy import JSON, Column, DateTime, Index, String, Text
 from sqlalchemy.dialects.postgresql import JSONB as PostgresJSONB
-from sqlalchemy.dialects.postgresql import UUID
 
 JSONB = JSON().with_variant(PostgresJSONB, "postgresql")
 
@@ -17,10 +17,8 @@ class UserEvent(Base):
 
     __tablename__ = "user_events"
 
-    id = Column(
-        UUID(as_uuid=True), primary_key=True, default=lambda: __import__("uuid").uuid4()
-    )
-    user_id = Column(UUID(as_uuid=True), nullable=False, index=True)
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String, nullable=False, index=True)
     event_type = Column(String(50), nullable=False, index=True)
     event_data = Column(JSONB, nullable=True, default={})
     ip_address = Column(String(45), nullable=True)

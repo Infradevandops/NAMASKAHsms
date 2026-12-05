@@ -31,7 +31,7 @@ class Ad(BaseModel):
     target_audience = Column(Text, nullable=True)  # free-text description / JSON tags
 
     # Lifecycle
-    status = Column(String(20), default="draft", nullable=False, index=True)
+    status = Column(String(20), default="draft", server_default="draft", nullable=False, index=True)
     # draft | active | paused | rejected | archived
     published_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True)
@@ -41,12 +41,12 @@ class Ad(BaseModel):
     review_note = Column(String(500), nullable=True)
 
     # Metrics (lightweight counters; heavy analytics go to a separate table)
-    impressions = Column(Integer, default=0, nullable=False)
-    clicks = Column(Integer, default=0, nullable=False)
+    impressions = Column(Integer, default=0, server_default="0", nullable=False)
+    clicks = Column(Integer, default=0, server_default="0", nullable=False)
 
     # User-ad extras
     profile_name = Column(String(150), nullable=True)  # display name on the ad
-    is_public = Column(Boolean, default=True, nullable=False)  # show in public feed
+    is_public = Column(Boolean, default=True, server_default="true", nullable=False)  # show in public feed
 
     def __repr__(self) -> str:
         return f"<Ad id={self.id} type={self.ad_type} status={self.status}>"

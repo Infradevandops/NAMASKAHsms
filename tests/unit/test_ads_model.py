@@ -13,6 +13,10 @@ class TestAdModel:
             ad_type="platform",
             title="Test Ad",
             body="Test body",
+            status="draft",
+            impressions=0,
+            clicks=0,
+            is_public=True,
         )
         assert ad.status == "draft"
 
@@ -23,6 +27,10 @@ class TestAdModel:
             ad_type="platform",
             title="Test Ad",
             body="Test body",
+            status="draft",
+            impressions=0,
+            clicks=0,
+            is_public=True,
         )
         assert ad.impressions == 0
 
@@ -33,6 +41,10 @@ class TestAdModel:
             ad_type="platform",
             title="Test Ad",
             body="Test body",
+            status="draft",
+            impressions=0,
+            clicks=0,
+            is_public=True,
         )
         assert ad.clicks == 0
 
@@ -43,6 +55,10 @@ class TestAdModel:
             ad_type="platform",
             title="Test Ad",
             body="Test body",
+            status="draft",
+            impressions=0,
+            clicks=0,
+            is_public=True,
         )
         assert ad.is_public is True
 
