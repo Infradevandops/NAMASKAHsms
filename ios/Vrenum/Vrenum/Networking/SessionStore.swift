@@ -8,6 +8,8 @@ final class SessionStore: ObservableObject {
 
     @Published private(set) var accessToken: String?
     @Published private(set) var isAuthenticated: Bool = false
+    @Published private(set) var isLoading: Bool = true   // true until Keychain read completes
+    @Published private(set) var currentUser: UserProfile?
 
     private let service = "app.vrenum"
     private let accessKey = "access_token"
@@ -15,11 +17,14 @@ final class SessionStore: ObservableObject {
 
     private let baseURL: URL
     private var refreshTask: Task<String, Error>?   // coalesces concurrent 401s
+    private let urlSession: URLSession
 
-    init(baseURL: URL) {
+    init(baseURL: URL, urlSession: URLSession = .shared) {
         self.baseURL = baseURL
+        self.urlSession = urlSession
         accessToken = read(key: accessKey)
         isAuthenticated = accessToken != nil
+        isLoading = false
     }
 
     // MARK: - Store / clear
@@ -29,6 +34,7 @@ final class SessionStore: ObservableObject {
         write(key: refreshKey, value: refreshToken)
         self.accessToken = accessToken
         isAuthenticated = true
+        Task { await fetchMe() }
     }
 
     func clear() {
@@ -36,6 +42,23 @@ final class SessionStore: ObservableObject {
         delete(key: refreshKey)
         accessToken = nil
         isAuthenticated = false
+        currentUser = nil
+    }
+
+    // MARK: - User prefetch
+
+    func fetchMe() async {
+        guard isAuthenticated else { return }
+        do {
+            var req = URLRequest(url: baseURL.appendingPathComponent("api/auth/me"))
+            req.httpMethod = "GET"
+            let (data, resp) = try await perform(req)
+            if resp.statusCode == 200 {
+                currentUser = try? JSONDecoder().decode(UserProfile.self, from: data)
+            }
+        } catch {
+            // non-fatal — UI falls back to showing email from token
+        }
     }
 
     // MARK: - Authenticated request with auto-refresh
@@ -83,18 +106,18 @@ final class SessionStore: ObservableObject {
             throw SessionError.noRefreshToken
         }
 
-        var req = URLRequest(url: baseURL.appendingPathComponent("api/auth/refresh"))
+        var req = URLRequest(url: baseURL.appendingPathComponent("api/auth/token/refresh"))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["refresh_token": refresh])
 
-        let (data, resp) = try await URLSession.shared.data(for: req)
+        let (data, resp) = try await urlSession.data(for: req)
 
         guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
 
         if http.statusCode == 401 {
-            // Refresh token itself is expired — force re-login
             clear()
+            NotificationCenter.default.post(name: .sessionExpired, object: nil)
             throw SessionError.sessionExpired
         }
 
@@ -110,7 +133,7 @@ final class SessionStore: ObservableObject {
         if let token {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
-        let (data, resp) = try await URLSession.shared.data(for: req)
+        let (data, resp) = try await urlSession.data(for: req)
         guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         return (data, http)
     }
@@ -174,4 +197,20 @@ private struct TokenBody: Decodable {
 enum SessionError: Error {
     case noRefreshToken
     case sessionExpired
+}
+
+struct UserProfile: Decodable {
+    let id: String
+    let email: String
+    let username: String?
+    let subscriptionTier: String?
+    let credits: Double?
+    enum CodingKeys: String, CodingKey {
+        case id, email, username, credits
+        case subscriptionTier = "subscription_tier"
+    }
+}
+
+extension Notification.Name {
+    static let sessionExpired = Notification.Name("SessionExpired")
 }
