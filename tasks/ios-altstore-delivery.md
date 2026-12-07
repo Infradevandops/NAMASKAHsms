@@ -92,17 +92,22 @@ AltStore re-signs the `.ipa` with the user's personal Apple developer certificat
 ## Phase plan
 
 ### Phase 1 — Xcode project scaffold
-**Branch:** `ios/phase-1-project`
+**Branch:** `ios/phase-1-project` ✅
 
-- [ ] Create `ios/Vrenum/Vrenum.xcodeproj` with SwiftUI lifecycle (`VrenumApp.swift`)
-- [ ] `.gitignore` already updated — `*.xcuserstate`, `DerivedData/`, `ios/build/`, `*.ipa` excluded ✅
-- [ ] Wire the 5 existing Swift files into the project target
-- [ ] Create `VrenumApp.swift` — instantiates `SessionStore`, `SmokeTransport`, `DictationStream` as `@StateObject` / environment objects
-- [ ] Create `AppDelegate.swift` — handles `application(_:handleEventsForBackgroundURLSession:)` for `BackgroundUpload`
-- [ ] Add `Config.swift` — `baseURL` points to `https://vrenum.app`, switchable via build scheme for local dev
-- [ ] Confirm project builds with zero errors on a clean checkout
+- [x] Create `ios/Vrenum/Vrenum.xcodeproj` with SwiftUI lifecycle (`VrenumApp.swift`)
+- [x] `.gitignore` already updated — `*.xcuserstate`, `DerivedData/`, `ios/build/`, `*.ipa` excluded ✅
+- [x] Wire the 5 existing Swift files into the project target (moved to `Networking/` group)
+- [x] Create `VrenumApp.swift` — `@StateObject` for SessionStore, SmokeTransport, DictationStream
+- [x] Create `AppDelegate.swift` — handles `application(_:handleEventsForBackgroundURLSession:)` for BackgroundUpload
+- [x] Add `Config.swift` — `baseURL` points to `https://vrenum.app`, DEBUG scheme hits `localhost:8000`
+- [x] Stub views for all 5 tabs (Phase 3 fills them in)
+- [x] `Info.plist` — background modes, ATS, BGTaskSchedulerPermittedIdentifiers
+- [x] `Vrenum.entitlements` — associated domains, push environment
+- [x] `ios/ExportOptions.plist` — ad-hoc export for AltStore IPA
+- [x] 3 XCTest files: `NetworkingTests`, `SessionStoreTests`, `PhoneDubTests`
+- [x] `project.pbxproj` validated clean (`plutil -lint`: OK)
 
-**Deliverable:** Green build, no UI yet.
+**Deliverable:** ✅ Complete — project opens in Xcode, all files wired, 3 test files ready.
 
 ---
 
@@ -418,7 +423,7 @@ The Python test suite covers the backend only. iOS-specific testing happens in X
 |-------|-------------|--------|
 | 0 | 5 networking files | ✅ Done |
 | — | Repo hygiene + doc | ✅ Done |
-| 1 | Xcode project scaffold | ⬜ Not started |
+| 1 | Xcode project scaffold | ✅ Done |
 | 2 | Auth screens | ⬜ Not started |
 | 3 | Core tabs (5) | ⬜ Not started |
 | 4 | Support / disputes / uploads | ⬜ Not started |

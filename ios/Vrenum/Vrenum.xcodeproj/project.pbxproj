@@ -1,0 +1,550 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A001 /* VrenumApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F001 /* VrenumApp.swift */; };
+		A002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002 /* AppDelegate.swift */; };
+		A003 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = F003 /* Config.swift */; };
+		A004 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F004 /* RootView.swift */; };
+		A005 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F005 /* MainTabView.swift */; };
+		A006 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F006 /* LoginView.swift */; };
+		A007 /* RegisterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F007 /* RegisterView.swift */; };
+		A008 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F008 /* DashboardView.swift */; };
+		A009 /* VerifyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F009 /* VerifyView.swift */; };
+		A010 /* WalletView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F010 /* WalletView.swift */; };
+		A011 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F011 /* NotificationsView.swift */; };
+		A012 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F012 /* SettingsView.swift */; };
+		A013 /* DictationStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = F013 /* DictationStream.swift */; };
+		A014 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F014 /* SessionStore.swift */; };
+		A015 /* BackgroundUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = F015 /* BackgroundUpload.swift */; };
+		A016 /* PhoneDub.swift in Sources */ = {isa = PBXBuildFile; fileRef = F016 /* PhoneDub.swift */; };
+		A017 /* SmokeTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F017 /* SmokeTransport.swift */; };
+		T001 /* NetworkingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF01 /* NetworkingTests.swift */; };
+		T002 /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF02 /* SessionStoreTests.swift */; };
+		T003 /* PhoneDubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF03 /* PhoneDubTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F001 /* VrenumApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VrenumApp.swift; sourceTree = "<group>"; };
+		F002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F003 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		F004 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		F005 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		F006 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		F007 /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
+		F008 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		F009 /* VerifyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerifyView.swift; sourceTree = "<group>"; };
+		F010 /* WalletView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletView.swift; sourceTree = "<group>"; };
+		F011 /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
+		F012 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F013 /* DictationStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationStream.swift; sourceTree = "<group>"; };
+		F014 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		F015 /* BackgroundUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundUpload.swift; sourceTree = "<group>"; };
+		F016 /* PhoneDub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneDub.swift; sourceTree = "<group>"; };
+		F017 /* SmokeTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTransport.swift; sourceTree = "<group>"; };
+		FPLIST /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FENT /* Vrenum.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Vrenum.entitlements; sourceTree = "<group>"; };
+		FAPP /* Vrenum.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vrenum.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FTESTS /* VrenumTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VrenumTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		TF01 /* NetworkingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkingTests.swift; sourceTree = "<group>"; };
+		TF02 /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
+		TF03 /* PhoneDubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneDubTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		ROOT /* / */ = {
+			isa = PBXGroup;
+			children = (
+				GAPP /* Vrenum */,
+				GTESTS /* VrenumTests */,
+				GPRODUCTS /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		GPRODUCTS /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FAPP /* Vrenum.app */,
+				FTESTS /* VrenumTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		GAPP /* Vrenum */ = {
+			isa = PBXGroup;
+			children = (
+				F001 /* VrenumApp.swift */,
+				F002 /* AppDelegate.swift */,
+				F003 /* Config.swift */,
+				FPLIST /* Info.plist */,
+				FENT /* Vrenum.entitlements */,
+				GNET /* Networking */,
+				GVIEWS /* Views */,
+			);
+			path = Vrenum;
+			sourceTree = "<group>";
+		};
+		GNET /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				F013 /* DictationStream.swift */,
+				F014 /* SessionStore.swift */,
+				F015 /* BackgroundUpload.swift */,
+				F016 /* PhoneDub.swift */,
+				F017 /* SmokeTransport.swift */,
+			);
+			name = Networking;
+			sourceTree = "<group>";
+		};
+		GVIEWS /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F005 /* MainTabView.swift */,
+				GAUTH /* Auth */,
+				GDASH /* Dashboard */,
+				GVERIFY /* Verify */,
+				GWALLET /* Wallet */,
+				GNOTIF /* Notifications */,
+				GSETTINGS /* Settings */,
+			);
+			name = Views;
+			sourceTree = "<group>";
+		};
+		GAUTH /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				F004 /* RootView.swift */,
+				F006 /* LoginView.swift */,
+				F007 /* RegisterView.swift */,
+			);
+			name = Auth;
+			path = Views/Auth;
+			sourceTree = "<group>";
+		};
+		GDASH /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				F008 /* DashboardView.swift */,
+			);
+			name = Dashboard;
+			path = Views/Dashboard;
+			sourceTree = "<group>";
+		};
+		GVERIFY /* Verify */ = {
+			isa = PBXGroup;
+			children = (
+				F009 /* VerifyView.swift */,
+			);
+			name = Verify;
+			path = Views/Verify;
+			sourceTree = "<group>";
+		};
+		GWALLET /* Wallet */ = {
+			isa = PBXGroup;
+			children = (
+				F010 /* WalletView.swift */,
+			);
+			name = Wallet;
+			path = Views/Wallet;
+			sourceTree = "<group>";
+		};
+		GNOTIF /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				F011 /* NotificationsView.swift */,
+			);
+			name = Notifications;
+			path = Views/Notifications;
+			sourceTree = "<group>";
+		};
+		GSETTINGS /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				F012 /* SettingsView.swift */,
+			);
+			name = Settings;
+			path = Views/Settings;
+			sourceTree = "<group>";
+		};
+		GTESTS /* VrenumTests */ = {
+			isa = PBXGroup;
+			children = (
+				TF01 /* NetworkingTests.swift */,
+				TF02 /* SessionStoreTests.swift */,
+				TF03 /* PhoneDubTests.swift */,
+			);
+			path = VrenumTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		TAPP /* Vrenum */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BCAPP /* Build configuration list for PBXNativeTarget "Vrenum" */;
+			buildPhases = (
+				BPSRC /* Sources */,
+				BPFR /* Frameworks */,
+				BPRES /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Vrenum;
+			productName = Vrenum;
+			productReference = FAPP /* Vrenum.app */;
+			productType = "com.apple.product-type.application";
+		};
+		TTESTS /* VrenumTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BCTESTS /* Build configuration list for PBXNativeTarget "VrenumTests" */;
+			buildPhases = (
+				BPTSRC /* TestSources */,
+			);
+			buildRules = ();
+			dependencies = (
+				TDEP /* PBXTargetDependency */,
+			);
+			name = VrenumTests;
+			productName = VrenumTests;
+			productReference = FTESTS /* VrenumTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PROJ /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					TAPP = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					TTESTS = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = TAPP;
+					};
+				};
+			};
+			buildConfigurationList = BCPROJ /* Build configuration list for PBXProject "Vrenum" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = ROOT;
+			productRefGroup = GPRODUCTS /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				TAPP /* Vrenum */,
+				TTESTS /* VrenumTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BPSRC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A001 /* VrenumApp.swift in Sources */,
+				A002 /* AppDelegate.swift in Sources */,
+				A003 /* Config.swift in Sources */,
+				A004 /* RootView.swift in Sources */,
+				A005 /* MainTabView.swift in Sources */,
+				A006 /* LoginView.swift in Sources */,
+				A007 /* RegisterView.swift in Sources */,
+				A008 /* DashboardView.swift in Sources */,
+				A009 /* VerifyView.swift in Sources */,
+				A010 /* WalletView.swift in Sources */,
+				A011 /* NotificationsView.swift in Sources */,
+				A012 /* SettingsView.swift in Sources */,
+				A013 /* DictationStream.swift in Sources */,
+				A014 /* SessionStore.swift in Sources */,
+				A015 /* BackgroundUpload.swift in Sources */,
+				A016 /* PhoneDub.swift in Sources */,
+				A017 /* SmokeTransport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BPFR /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BPRES /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BPTSRC /* TestSources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				T001 /* NetworkingTests.swift in Sources */,
+				T002 /* SessionStoreTests.swift in Sources */,
+				T003 /* PhoneDubTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		TDEP = {
+			isa = PBXTargetDependency;
+			target = TAPP /* Vrenum */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BCPROJDBG /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLE = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BCPROJREL /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLE = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BCAPPDBG /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Vrenum/Vrenum.entitlements;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Vrenum/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.vrenum.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BCAPPREL /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Vrenum/Vrenum.entitlements;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Vrenum/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.vrenum.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BCTDBG /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.vrenum.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Vrenum.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Vrenum";
+			};
+			name = Debug;
+		};
+		BCTREL /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.vrenum.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Vrenum.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Vrenum";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BCPROJ /* Build configuration list for PBXProject "Vrenum" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BCPROJDBG /* Debug */,
+				BCPROJREL /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BCAPP /* Build configuration list for PBXNativeTarget "Vrenum" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BCAPPDBG /* Debug */,
+				BCAPPREL /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BCTESTS /* Build configuration list for PBXNativeTarget "VrenumTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BCTDBG /* Debug */,
+				BCTREL /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = PROJ /* Project object */;
+}
