@@ -80,6 +80,13 @@
 | Doc | What it covers |
 |-----|----------------|
 | `tasks/ios-altstore-delivery.md` | iOS 6-phase delivery plan, AltStore packaging, backend changes |
+| `tasks/owner-vps-expiry.md` | L-011 — confirm VPS still running (P0 URGENT) |
+| `tasks/owner-purchase-verify.md` | FK-001 — real purchase E2E verification |
+| `tasks/owner-branch-protection.md` | Sprint N — GitHub branch protection setup |
+| `tasks/owner-redis-upgrade.md` | E-001 — Upstash Redis pay-as-you-go upgrade |
+| `tasks/owner-textverified-ip-whitelist.md` | E-002 — TextVerified IP whitelist |
+| `tasks/owner-telegram-e2e.md` | A-005 — Telegram bot E2E verification |
+| `tasks/owner-ios-backend-decisions.md` | iOS-BACKEND — 3 decisions blocking Phase 2 + Phase 5 |
 | `docs/engineering/SESSION_SECURITY_SPEC.md` | Sprint M full spec |
 | `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md` | Blocking CI, exact-SHA deployment |
 | `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md` | Sprint O spec |
