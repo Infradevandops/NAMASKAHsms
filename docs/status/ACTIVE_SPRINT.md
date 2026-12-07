@@ -2,7 +2,7 @@
 
 **Updated**: December 7, 2026
 **Branch**: `ios/phase-1-project`
-**HEAD (ios/phase-1-project)**: `e5257102`
+**HEAD (ios/phase-1-project)**: `373b36a1`
 **HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
 **Production Status**: ✅ Backend live | iOS Phase 1 complete, Phase 2 next | All 5 CI jobs passing
@@ -29,8 +29,10 @@
 | CI-FIX-001 | `dependency-audit`: fall back to `requirements.txt.example` | ✅ |
 | CI-FIX-002 | `ads-tests`: dotted `--cov` module paths — 93.64% coverage (was 0%) | ✅ |
 | CI-FIX-003 | `package.json`: `--testPathPatterns` (deprecated flag removed) | ✅ |
+| CI-FIX-004 | `requirements.txt.example`: 140 vulns → 0 (12 packages updated) | ✅ |
+| CI-VERIFY | All 5 enabled CI jobs re-verified locally: flake8 ✅, bandit ✅, Jest 105/105 ✅, ads 57/57 93.64% ✅, pip-audit 0 vulns ✅ | ✅ |
 
-**Net result**: 28 test failures → 0, all 5 CI jobs passing, iOS Phase 1 complete
+**Net result**: 28 test failures → 0, all 5 CI jobs passing, iOS Phase 1 complete, 0 dependency vulns
 
 ---
 

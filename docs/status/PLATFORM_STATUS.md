@@ -2,10 +2,10 @@
 
 **Last Updated**: December 7, 2026
 **Branch**: `ios/phase-1-project`
-**HEAD (ios/phase-1-project)**: `e5257102`
+**HEAD (ios/phase-1-project)**: `373b36a1`
 **HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
-**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 1/6 complete
+**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 1/6 complete | 0 dependency vulns
 **Version**: 4.9.0 (backend) | iOS Phase 1/6 complete
 
 ---
@@ -38,6 +38,8 @@
 | `frontend-unit-tests` | `--testPathPatterns` (was deprecated flag) | ✅ Passing |
 | `ads-tests` | Dotted module paths for `--cov`, quoted `DATABASE_URL` | ✅ Passing |
 | `codeql` | — | ✅ Passing |
+
+**Last local verification**: December 7, 2026 — flake8 0 errors, bandit exit 0, Jest 105/105, ads 57/57 93.64%, pip-audit 0 vulns on both requirement files.
 | `required-checks` | All deps pass → gate passes | ✅ Passing |
 
 ---
