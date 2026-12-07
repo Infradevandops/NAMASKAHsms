@@ -1,9 +1,41 @@
 # PLATFORM STATUS — AUTHORITATIVE SOURCE
 
-**Last Updated**: November 23, 2026
-**HEAD**: `d64707b7` on origin/main
-**Overall Status**: ✅ Healthy — CI passing, auto-deploy active
-**Version**: 4.9.0
+**Last Updated**: December 7, 2026
+**Branch**: `ios/altstore-delivery`
+**HEAD (main)**: `1165a048`
+**HEAD (ios/altstore-delivery)**: `72c473aa`
+**Overall Status**: ✅ Healthy — CI passing, iOS branch bootstrapped
+**Version**: 4.9.0 (backend) | iOS Phase 0/6 complete
+
+---
+
+## iOS DELIVERY STATUS
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 0 | 5 Swift networking files | ✅ Done |
+| — | Repo hygiene + task doc + codemagic.yaml | ✅ Done |
+| 1 | Xcode project scaffold | ⏳ Next |
+| 2 | Auth screens | ⏳ Pending |
+| 3 | Core tabs (5) | ⏳ Pending |
+| 4 | Support / disputes / uploads | ⏳ Pending |
+| 5 | Advanced features | ⏳ Pending |
+| 6 | AltStore packaging + device testing | ⏳ Pending |
+| — | Merge to `main` | 🔒 Blocked until Phase 6 |
+
+**Task doc**: `tasks/ios-altstore-delivery.md`
+**CI**: `codemagic.yaml` — `ios-altstore` + `python-ads-gate` workflows
+
+---
+
+## TEST BASELINE (December 7, 2026)
+
+| Suite | Count | Status |
+|-------|-------|--------|
+| Python collection | 2727 | ✅ 0 errors |
+| Ads tests | 57/57 | ✅ All passing |
+| Frontend Jest | 105/105 | ✅ All passing |
+| Pre-commit hooks | 9/9 | ✅ All passing |
 
 ---
 

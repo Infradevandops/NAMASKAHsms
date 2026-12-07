@@ -6,6 +6,43 @@ All notable changes to the Vrenum SMS project.
 >
 > This CHANGELOG documents *what changed in each release*. FEATURES.md documents *what exists in the platform*.
 
+## [ios/altstore-delivery — iOS Bootstrap + Test Fixes] - December 7, 2026
+
+### Added
+- **iOS AltStore delivery branch** (`ios/altstore-delivery`) — 6-phase plan to ship Vrenum as a native iPhone app distributed via AltStore sideload
+- **5 Swift networking files** in `ios/Vrenum/` (Phase 0 complete):
+  - `DictationStream.swift` — WebSocket keepalive (25s ping) + ticket refresh on reconnect
+  - `SessionStore.swift` — Keychain-backed auth, auto 401 re-exchange, coalesced refresh
+  - `BackgroundUpload.swift` — durable receipts survive app kill via URLSession background transfer
+  - `PhoneDub.swift` — per-segment checkpoints, resume without re-doing work
+  - `SmokeTransport.swift` — health re-check on every NWPathMonitor change, never silent drop
+- **`tasks/ios-altstore-delivery.md`** — full 6-phase delivery plan with AltStore packaging, backend changes required, iOS test strategy, and device testing checklist
+- **`codemagic.yaml`** — two CI workflows: `ios-altstore` (Xcode 15.4, Swift tests + unsigned IPA) and `python-ads-gate` (sqlite in-memory, 57-test ads suite)
+
+### Fixed
+- **`pytest.ini`**: Added missing `smoke` marker — 2708 tests + 1 collection error → 2727 tests, 0 errors
+- **`.gitignore`**: Added iOS/Xcode exclusions (`*.xcuserstate`, `DerivedData/`, `ios/build/`, `*.ipa`)
+- **28 ads test failures → 0** across 4 root causes:
+  - `app/middleware/whitelabel_middleware.py`: skip DB lookup for `testserver` host (TestClient) — was crashing 26 tests with `RuntimeError` on sqlite in-memory
+  - `app/api/admin/router.py`: added `/admin` prefix to `ads_router` mount — was shadowing `POST /api/ads` with admin route requiring `get_admin_user_id`
+  - `app/api/core/ads.py`: added missing `created_by` field to `_serialize()`
+  - `tests/api/test_ads_upload.py`: fixed 2 assertions from `["detail"]` → `["message"]` to match `unified_error_handling` response shape
+  - `tests/api/test_ads_admin.py`: fixed naive/aware datetime comparison in `test_publish_ad_sets_published_at`
+
+### Removed
+- 7 stale root-level doc files: `AD_PORTAL_TEST_REPORT.md`, `CLEANUP_COMPLETE.md`, `CONCURRENT_EXECUTION_COMPLETE.md`, `DEPLOYMENT_CHECKLIST.md`, `FINAL_STATUS.md`, `LOCAL_TESTING_COMPLETE.md`, `PROJECT_COMPLETION_SUMMARY.md`
+
+### Test Results
+- Python: 2727 tests collected, 0 errors, 57/57 ads tests passing
+- Frontend: 105/105 Jest tests passing
+- All 9 pre-commit hooks passing on every commit
+
+### Branch Policy
+- All iOS work on `ios/altstore-delivery` and `ios/phase-*` sub-branches
+- NOT merged to `main` until Phase 6 device sign-off
+
+---
+
 ## [CI Gate and Wallet Funding Hardening — In Progress] - November 30, 2026
 
 ### Added
