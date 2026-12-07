@@ -3,8 +3,8 @@
 **Version**: 4.9.0
 **Last Updated**: December 7, 2026
 **Branch**: `ios/phase-1-project`
-**HEAD**: `373b36a1`
-**Status**: Backend Production Ready ✅ | iOS Phase 1/6 Complete ✅ | All 5 CI Jobs Passing ✅ | 0 Dependency Vulns ✅
+**HEAD**: `c08b4070`
+**Status**: Backend Production Ready ✅ | iOS Phase 1/6 Complete ✅ | All 5 CI Jobs Passing ✅ | 0 Dependency Vulns ✅ | iOS Backend Unblocked ✅
 
 ---
 
@@ -20,7 +20,8 @@
 - Phase 1 complete: Xcode project, 17 source files, 16 XCTest cases, all CI jobs fixed
 - Task doc: `tasks/ios-altstore-delivery.md`
 - CI: `codemagic.yaml` with ios-altstore + python-ads-gate workflows
-- Phase 2 next: Auth screens (SplashView, session expiry, /me prefetch)
+- Phase 2 next: Auth screens (SplashView, session expiry, /me prefetch) — **unblocked**, create `ios/phase-2-auth`
+- Backend decisions resolved: WS origin ✅, token refresh endpoint ✅, push notifications ✅
 
 ---
 

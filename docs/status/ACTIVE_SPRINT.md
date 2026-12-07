@@ -2,10 +2,10 @@
 
 **Updated**: December 7, 2026
 **Branch**: `ios/phase-1-project`
-**HEAD (ios/phase-1-project)**: `373b36a1`
+**HEAD (ios/phase-1-project)**: `c08b4070`
 **HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
-**Production Status**: ✅ Backend live | iOS Phase 1 complete, Phase 2 next | All 5 CI jobs passing
+**Production Status**: ✅ Backend live | iOS Phase 1 complete + backend unblocked | All 5 CI jobs passing
 
 ---
 
@@ -31,8 +31,12 @@
 | CI-FIX-003 | `package.json`: `--testPathPatterns` (deprecated flag removed) | ✅ |
 | CI-FIX-004 | `requirements.txt.example`: 140 vulns → 0 (12 packages updated) | ✅ |
 | CI-VERIFY | All 5 enabled CI jobs re-verified locally: flake8 ✅, bandit ✅, Jest 105/105 ✅, ads 57/57 93.64% ✅, pip-audit 0 vulns ✅ | ✅ |
+| iOS-BACKEND-1 | `POST /api/auth/token/refresh` — native client refresh endpoint (body-based, rotates session, returns both tokens) | ✅ |
+| iOS-BACKEND-2 | `onesignal_service.py` — removed `device_type == "web"` filter, push delivers to iOS/Android | ✅ |
+| iOS-BACKEND-3 | WS Origin — confirmed no change needed (SecurityHeadersMiddleware skips non-http scopes) | ✅ |
+| OWNER-DOCS | 7 owner task docs created in `tasks/owner-*.md` | ✅ |
 
-**Net result**: 28 test failures → 0, all 5 CI jobs passing, iOS Phase 1 complete, 0 dependency vulns
+**Net result**: 28 test failures → 0, all 5 CI jobs passing, iOS Phase 1 complete, all 3 iOS backend decisions resolved, 0 dependency vulns
 
 ---
 
@@ -86,7 +90,8 @@
 | `tasks/owner-redis-upgrade.md` | E-001 — Upstash Redis pay-as-you-go upgrade |
 | `tasks/owner-textverified-ip-whitelist.md` | E-002 — TextVerified IP whitelist |
 | `tasks/owner-telegram-e2e.md` | A-005 — Telegram bot E2E verification |
-| `tasks/owner-ios-backend-decisions.md` | iOS-BACKEND — 3 decisions blocking Phase 2 + Phase 5 |
+| `tasks/owner-ios-backend-decisions.md` | iOS-BACKEND — all 3 resolved ✅ |
+| `docs/status/HANDOVER.md` | Full session handover — what was done, what's next |
 | `docs/engineering/SESSION_SECURITY_SPEC.md` | Sprint M full spec |
 | `docs/engineering/CI_GREEN_DEPLOYMENT_GATE_TASK.md` | Blocking CI, exact-SHA deployment |
 | `docs/engineering/SINGLE_VERIFICATION_PURCHASE_AND_WALLET_FUNDING_TASK.md` | Sprint O spec |

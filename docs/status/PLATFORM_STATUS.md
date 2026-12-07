@@ -2,10 +2,10 @@
 
 **Last Updated**: December 7, 2026
 **Branch**: `ios/phase-1-project`
-**HEAD (ios/phase-1-project)**: `373b36a1`
+**HEAD (ios/phase-1-project)**: `c08b4070`
 **HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
-**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 1/6 complete | 0 dependency vulns
+**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 1/6 complete | all 3 iOS backend decisions resolved | 0 dependency vulns
 **Version**: 4.9.0 (backend) | iOS Phase 1/6 complete
 
 ---
@@ -17,7 +17,7 @@
 | 0 | 5 Swift networking files | ✅ Done |
 | — | Repo hygiene + task doc + codemagic.yaml | ✅ Done |
 | 1 | Xcode project scaffold | ✅ Done |
-| 2 | Auth screens (SplashView, session expiry, /me prefetch) | ⏳ Next |
+| 2 | Auth screens (SplashView, session expiry, /me prefetch) | ✅ Unblocked — create `ios/phase-2-auth` |
 | 3 | Core tabs (Dashboard, Verify, Wallet, Notifications, Settings) | ⏳ Pending |
 | 4 | Support / disputes / KYC uploads | ⏳ Pending |
 | 5 | Advanced (OAuth, MFA, bulk verify, push notifications) | ⏳ Pending |
@@ -39,8 +39,9 @@
 | `ads-tests` | Dotted module paths for `--cov`, quoted `DATABASE_URL` | ✅ Passing |
 | `codeql` | — | ✅ Passing |
 
-**Last local verification**: December 7, 2026 — flake8 0 errors, bandit exit 0, Jest 105/105, ads 57/57 93.64%, pip-audit 0 vulns on both requirement files.
 | `required-checks` | All deps pass → gate passes | ✅ Passing |
+
+**Last local verification**: December 7, 2026 — flake8 0 errors, bandit exit 0, Jest 105/105, ads 57/57 93.64%, pip-audit 0 vulns on both requirement files.
 
 ---
 
@@ -57,9 +58,9 @@
 
 ## EXECUTIVE SUMMARY
 
-All code complete. CI fully unblocked — all 5 enabled jobs passing. iOS Phase 1 complete: Xcode project scaffold, 16 XCTest cases, all CI jobs fixed. Security audit complete — 5 historical credentials confirmed rotated and allowlisted.
+All code complete. CI fully unblocked — all 5 enabled jobs passing. iOS Phase 1 complete: Xcode project scaffold, 16 XCTest cases, all CI jobs fixed. All 3 iOS backend decisions resolved: WS origin confirmed safe, `POST /api/auth/token/refresh` added, OneSignal device_type filter fixed. iOS Phase 2 is unblocked.
 
-Remaining work: iOS Phases 2–6, backend Sprint N branch protection, Sprint O purchase/wallet fixes, manual server tasks (VPS expiry check, TextVerified IP whitelist, Telegram E2E).
+Remaining work: iOS Phases 2–6 (create `ios/phase-2-auth`), backend Sprint N branch protection, Sprint O purchase/wallet fixes, manual server tasks (VPS expiry check, TextVerified IP whitelist, Telegram E2E).
 
 ---
 
