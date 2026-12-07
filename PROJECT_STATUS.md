@@ -2,8 +2,8 @@
 
 **Version**: 4.9.0
 **Last Updated**: December 7, 2026
-**Branch**: `ios/altstore-delivery`
-**Status**: Backend Production Ready ✅ | iOS Phase 0/6 Complete ✅
+**Branch**: `ios/phase-1-project`
+**Status**: Backend Production Ready ✅ | iOS Phase 1/6 Complete ✅ | All 5 CI Jobs Passing ✅
 
 ---
 
@@ -15,11 +15,11 @@
 - 105 frontend Jest tests passing
 - All pre-commit hooks passing
 
-### iOS (ios/altstore-delivery branch)
-- Phase 0 complete: 5 Swift networking files
+### iOS (ios/phase-1-project branch)
+- Phase 1 complete: Xcode project, 17 source files, 16 XCTest cases, all CI jobs fixed
 - Task doc: `tasks/ios-altstore-delivery.md`
 - CI: `codemagic.yaml` with ios-altstore + python-ads-gate workflows
-- Phase 1 next: Xcode project scaffold
+- Phase 2 next: Auth screens (SplashView, session expiry, /me prefetch)
 
 ---
 
@@ -29,8 +29,8 @@
 |-------|-------------|--------|
 | 0 | 5 networking Swift files | ✅ Done |
 | — | Repo hygiene + docs + codemagic.yaml | ✅ Done |
-| 1 | Xcode project scaffold | ⏳ Next |
-| 2 | Auth screens | ⏳ Pending |
+| 1 | Xcode project scaffold | ✅ Done |
+| 2 | Auth screens (SplashView, session expiry, /me prefetch) | ⏳ Next |
 | 3 | Core tabs (Dashboard, Verify, Wallet, Notifications, Settings) | ⏳ Pending |
 | 4 | Support / disputes / KYC uploads | ⏳ Pending |
 | 5 | Advanced (OAuth, MFA, bulk verify, push notifications) | ⏳ Pending |

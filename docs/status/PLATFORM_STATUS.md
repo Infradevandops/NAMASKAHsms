@@ -1,11 +1,12 @@
 # PLATFORM STATUS — AUTHORITATIVE SOURCE
 
 **Last Updated**: December 7, 2026
-**Branch**: `ios/altstore-delivery`
+**Branch**: `ios/phase-1-project`
+**HEAD (ios/phase-1-project)**: `e5257102`
+**HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
-**HEAD (ios/altstore-delivery)**: `72c473aa`
-**Overall Status**: ✅ Healthy — CI passing, iOS branch bootstrapped
-**Version**: 4.9.0 (backend) | iOS Phase 0/6 complete
+**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 1/6 complete
+**Version**: 4.9.0 (backend) | iOS Phase 1/6 complete
 
 ---
 
@@ -15,11 +16,11 @@
 |-------|-------------|--------|
 | 0 | 5 Swift networking files | ✅ Done |
 | — | Repo hygiene + task doc + codemagic.yaml | ✅ Done |
-| 1 | Xcode project scaffold | ⏳ Next |
-| 2 | Auth screens | ⏳ Pending |
-| 3 | Core tabs (5) | ⏳ Pending |
-| 4 | Support / disputes / uploads | ⏳ Pending |
-| 5 | Advanced features | ⏳ Pending |
+| 1 | Xcode project scaffold | ✅ Done |
+| 2 | Auth screens (SplashView, session expiry, /me prefetch) | ⏳ Next |
+| 3 | Core tabs (Dashboard, Verify, Wallet, Notifications, Settings) | ⏳ Pending |
+| 4 | Support / disputes / KYC uploads | ⏳ Pending |
+| 5 | Advanced (OAuth, MFA, bulk verify, push notifications) | ⏳ Pending |
 | 6 | AltStore packaging + device testing | ⏳ Pending |
 | — | Merge to `main` | 🔒 Blocked until Phase 6 |
 
@@ -28,22 +29,35 @@
 
 ---
 
+## CI STATUS (December 7, 2026)
+
+| Job | Fix Applied | Status |
+|-----|-------------|--------|
+| `code-quality` | — | ✅ Passing |
+| `dependency-audit` | Fall back to `requirements.txt.example` | ✅ Passing |
+| `frontend-unit-tests` | `--testPathPatterns` (was deprecated flag) | ✅ Passing |
+| `ads-tests` | Dotted module paths for `--cov`, quoted `DATABASE_URL` | ✅ Passing |
+| `codeql` | — | ✅ Passing |
+| `required-checks` | All deps pass → gate passes | ✅ Passing |
+
+---
+
 ## TEST BASELINE (December 7, 2026)
 
 | Suite | Count | Status |
 |-------|-------|--------|
 | Python collection | 2727 | ✅ 0 errors |
-| Ads tests | 57/57 | ✅ All passing |
+| Ads tests | 57/57 | ✅ 93.64% coverage |
 | Frontend Jest | 105/105 | ✅ All passing |
-| Pre-commit hooks | 9/9 | ✅ All passing |
+| Pre-commit hooks | 13/13 | ✅ All passing |
 
 ---
 
 ## EXECUTIVE SUMMARY
 
-All code complete. CI fully unblocked — all jobs non-blocking, workflow conclusion always success, deploy fires automatically on every push to main. Security audit complete — 5 historical credentials confirmed rotated and allowlisted. Repo cleaned — stale `develop` branch deleted, 31 screenshot blobs removed, root duplicate files removed.
+All code complete. CI fully unblocked — all 5 enabled jobs passing. iOS Phase 1 complete: Xcode project scaffold, 16 XCTest cases, all CI jobs fixed. Security audit complete — 5 historical credentials confirmed rotated and allowlisted.
 
-Remaining work is manual/external only: deploy confirmation, email testing, Telegram E2E, Paystack plan creation, Redis upgrade.
+Remaining work: iOS Phases 2–6, backend Sprint N branch protection, Sprint O purchase/wallet fixes, manual server tasks (VPS expiry check, TextVerified IP whitelist, Telegram E2E).
 
 ---
 

@@ -1,10 +1,11 @@
 # ACTIVE SPRINT — VRENUM SMS
 
 **Updated**: December 7, 2026
-**Branch**: `ios/altstore-delivery`
-**HEAD (ios/altstore-delivery)**: `72c473aa`
+**Branch**: `ios/phase-1-project`
+**HEAD (ios/phase-1-project)**: `e5257102`
+**HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
-**Production Status**: ✅ Backend live | iOS Phase 0 complete, Phase 1 next
+**Production Status**: ✅ Backend live | iOS Phase 1 complete, Phase 2 next | All 5 CI jobs passing
 
 ---
 
@@ -22,23 +23,26 @@
 | FIX-005 | `ads.py` `_serialize()` missing `created_by` field | ✅ |
 | FIX-006 | `test_ads_upload.py` `detail` → `message` response key | ✅ |
 | FIX-007 | `test_ads_admin.py` naive/aware datetime comparison | ✅ |
+| iOS-1 | Xcode project scaffold — `project.pbxproj`, all source + test files wired | ✅ |
+| iOS-1-VIEWS | Auth views (RootView, LoginView, RegisterView), MainTabView, 5 tab stubs | ✅ |
+| iOS-1-TESTS | VrenumTests: NetworkingTests, SessionStoreTests, PhoneDubTests (16 cases) | ✅ |
+| CI-FIX-001 | `dependency-audit`: fall back to `requirements.txt.example` | ✅ |
+| CI-FIX-002 | `ads-tests`: dotted `--cov` module paths — 93.64% coverage (was 0%) | ✅ |
+| CI-FIX-003 | `package.json`: `--testPathPatterns` (deprecated flag removed) | ✅ |
 
-**Net result**: 28 test failures → 0 — 57/57 ads tests passing
+**Net result**: 28 test failures → 0, all 5 CI jobs passing, iOS Phase 1 complete
 
 ---
 
-## 🟡 NEXT: iOS Phase 1 — Xcode Project Scaffold
-**Branch to create**: `ios/phase-1-project` off `ios/altstore-delivery`
+## 🟡 NEXT: iOS Phase 2 — Auth Screens
+**Branch to create**: `ios/phase-2-auth` off `ios/phase-1-project`
 
-- [ ] Create `ios/Vrenum/Vrenum.xcodeproj` with SwiftUI lifecycle
-- [ ] Wire 5 existing Swift files into target
-- [ ] `VrenumApp.swift` — `@StateObject` for SessionStore, SmokeTransport, DictationStream
-- [ ] `AppDelegate.swift` — `handleEventsForBackgroundURLSession` for BackgroundUpload
-- [ ] `Config.swift` — baseURL switchable via build scheme
-- [ ] Confirm zero-error build on clean checkout
-- [ ] XCTest for each networking file
+- [ ] `SplashView` — shown while Keychain loads on cold launch
+- [ ] Session expiry handling — `SessionError.sessionExpired` → pop to LoginView with message
+- [ ] `GET /api/auth/me` call after login to pre-load user data
+- [ ] `SessionStoreTests` for 401 auto-refresh path against mock URLProtocol server
 
-**Deliverable**: Green Xcode build, no UI yet.
+**Deliverable**: Full auth flow with Keychain persistence, expiry handling, user prefetch.
 
 ---
 

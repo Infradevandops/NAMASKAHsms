@@ -6,6 +6,37 @@ All notable changes to the Vrenum SMS project.
 >
 > This CHANGELOG documents *what changed in each release*. FEATURES.md documents *what exists in the platform*.
 
+## [ios/phase-1-project — Xcode Scaffold + CI Fixes] - December 7, 2026
+
+### Added
+- **Xcode project** (`ios/Vrenum/Vrenum.xcodeproj`) — `project.pbxproj` hand-authored, `plutil -lint` clean, all 17 source + 3 test files wired
+- **`VrenumApp.swift`** — `@main`, `@StateObject SessionStore`, `@UIApplicationDelegateAdaptor`
+- **`AppDelegate.swift`** — `handleEventsForBackgroundURLSession` → `BackgroundUpload`, `recoverPending` on launch
+- **`Config.swift`** — `DEBUG` → `localhost:8000`, Release → `https://vrenum.app`
+- **`Info.plist`** — background modes, ATS with localhost debug exception, `BGTaskSchedulerPermittedIdentifiers`
+- **`Vrenum.entitlements`** — associated domains, push environment
+- **`ios/ExportOptions.plist`** — ad-hoc export for AltStore IPA
+- **Auth views** — `RootView`, `LoginView` (wired to `POST /api/auth/login`), `RegisterView` (wired to `POST /api/auth/register`)
+- **`MainTabView`** — 5-tab scaffold (Dashboard, Verify, Wallet, Notifications, Settings)
+- **5 networking files** moved into `Vrenum/Networking/` group
+- **`VrenumTests/`** — `NetworkingTests`, `SessionStoreTests`, `PhoneDubTests` (16 XCTest cases)
+
+### Fixed (CI)
+- **`dependency-audit`**: `pip-audit -r requirements.txt` failed — file removed from VCS for security. Now falls back to `requirements.txt.example` when absent
+- **`ads-tests`**: `--cov=app/models/ads.py` (file path) reported 0% coverage with `module-not-imported` warning. Fixed to `--cov=app.models.ads` (dotted module notation) — 93.64% coverage, passes 80% gate. Also fixed `cache-dependency-path` and quoted `DATABASE_URL`
+- **`frontend-unit-tests`**: `--testPathPattern` deprecated in Jest 29 → `--testPathPatterns` in `package.json`
+
+### CI Status (all 5 enabled jobs)
+| Job | Status |
+|-----|--------|
+| `code-quality` | ✅ flake8 + bandit: 0 blocking issues |
+| `dependency-audit` | ✅ no known vulnerabilities |
+| `frontend-unit-tests` | ✅ 105/105 passing |
+| `ads-tests` | ✅ 57/57 passing, 93.64% coverage |
+| `codeql` | ✅ GitHub-side static analysis |
+
+---
+
 ## [ios/altstore-delivery — iOS Bootstrap + Test Fixes] - December 7, 2026
 
 ### Added
