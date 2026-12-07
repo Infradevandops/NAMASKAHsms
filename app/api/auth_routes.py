@@ -183,6 +183,33 @@ async def refresh_token(request: Request, db: Session = Depends(get_db)):
     return {"access_token": _build_access_token(user), "token_type": "bearer"}
 
 
+@router.post("/token/refresh")
+async def token_refresh_native(request: Request, db: Session = Depends(get_db)):
+    """Refresh tokens for native clients (body-based, returns both tokens)."""
+    body = await request.json()
+    token = body.get("refresh_token", "")
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No refresh token")
+
+    session = get_session(db, token)
+    if not session:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired session")
+
+    user = db.query(User).filter(User.id == session.user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
+
+    new_token = secrets.token_urlsafe(32)
+    create_session(db, user.id, new_token)
+    invalidate_session(db, token)
+
+    return {
+        "access_token": _build_access_token(user),
+        "refresh_token": new_token,
+        "token_type": "bearer",
+    }
+
+
 # ---------------------------------------------------------------------------
 # Register
 # ---------------------------------------------------------------------------

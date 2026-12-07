@@ -3,12 +3,35 @@
 **ID**: iOS-BACKEND
 **Owner**: You (code review + decision)
 **Priority**: P1 — blocks iOS Phase 2 and Phase 5
-**Status**: ⚠️ 3 decisions pending
+**Status**: ✅ All 3 resolved
 **Created**: December 7, 2026
+**Resolved**: December 7, 2026
 
 ---
 
-## Decision 1 — WebSocket Origin header (blocks Phase 2)
+## Decision 1 — WebSocket Origin header ✅ Already solved
+
+`SecurityHeadersMiddleware.__call__` gates on `scope["type"] != "http"` and passes WebSocket scopes straight through — no origin check, no change needed.
+
+---
+
+## Decision 2 — `POST /api/auth/token/refresh` ✅ Implemented
+
+Added `POST /api/auth/token/refresh` to `app/api/auth_routes.py`.
+- Reads `refresh_token` from JSON body (not cookie)
+- Rotates the session: creates new token via `create_session`, invalidates old via `invalidate_session`
+- Returns `{ access_token, refresh_token, token_type }`
+- Existing `POST /api/auth/refresh` (cookie-based) untouched — web app unaffected
+
+`SessionStore.swift` should call `POST /api/auth/token/refresh` with body `{"refresh_token": "..."}` and store both returned tokens.
+
+---
+
+## Decision 3 — Push notifications ✅ OneSignal SDK, one backend fix applied
+
+- `onesignal_service.py` `send_to_user()` had `device_type == "web"` filter — removed. Now delivers to all active tokens (web, ios, android).
+- iOS app: add OneSignal iOS SDK, call `OneSignal.login(userId)` after login. No new backend endpoint needed.
+- `register_device()` already accepts `device_type="ios"` — no changes needed there.
 
 **File to check**: `app/middleware/security.py` — `SecurityHeadersMiddleware`
 

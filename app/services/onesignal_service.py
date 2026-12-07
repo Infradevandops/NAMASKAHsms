@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.device_token import DeviceToken
-from app.models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -58,10 +57,7 @@ class OneSignalService:
             "app_id": self.app_id,
             "headings": {"en": title},
             "contents": {"en": message},
-            "filters": [
-                {"field": "tag", "key": "user_id", "relation": "=", "value": user_id}
-                for user_id in user_ids
-            ],
+            "filters": [{"field": "tag", "key": "user_id", "relation": "=", "value": user_id} for user_id in user_ids],
         }
 
         if data:
@@ -120,8 +116,7 @@ class OneSignalService:
             db.query(DeviceToken)
             .filter(
                 DeviceToken.user_id == user_id,
-                DeviceToken.active == True,
-                DeviceToken.device_type == "web",
+                DeviceToken.active.is_(True),
             )
             .count()
         )
@@ -133,9 +128,7 @@ class OneSignalService:
         result = await self.send_notification([user_id], title, message, data, url)
         return result.get("ok", False)
 
-    async def send_sms_notification(
-        self, db: Session, user_id: str, verification_id: str, sms_code: str
-    ) -> bool:
+    async def send_sms_notification(self, db: Session, user_id: str, verification_id: str, sms_code: str) -> bool:
         """Send notification when SMS code is received"""
         title = "🔔 SMS Code Received"
         message = f"Your verification code: {sms_code}"
@@ -148,9 +141,7 @@ class OneSignalService:
 
         return await self.send_to_user(db, user_id, title, message, data, url)
 
-    async def send_payment_notification(
-        self, db: Session, user_id: str, amount: float, status: str
-    ) -> bool:
+    async def send_payment_notification(self, db: Session, user_id: str, amount: float, status: str) -> bool:
         """Send notification for payment events"""
         if status == "success":
             title = "✅ Payment Successful"
@@ -164,9 +155,7 @@ class OneSignalService:
 
         return await self.send_to_user(db, user_id, title, message, data, url)
 
-    async def send_low_balance_alert(
-        self, db: Session, user_id: str, balance: float, threshold: float
-    ) -> bool:
+    async def send_low_balance_alert(self, db: Session, user_id: str, balance: float, threshold: float) -> bool:
         """Send low balance alert"""
         title = "⚠️ Low Balance Alert"
         message = f"Your balance (${balance:.2f}) is below ${threshold:.2f}"
@@ -175,9 +164,7 @@ class OneSignalService:
 
         return await self.send_to_user(db, user_id, title, message, data, url)
 
-    async def register_device(
-        self, db: Session, user_id: str, player_id: str, device_type: str = "web"
-    ) -> bool:
+    async def register_device(self, db: Session, user_id: str, player_id: str, device_type: str = "web") -> bool:
         """
         Register device with OneSignal and store player_id
 
@@ -223,9 +210,7 @@ class OneSignalService:
         logger.info(f"Registered new device token for user {user_id}")
         return True
 
-    async def unregister_device(
-        self, db: Session, user_id: str, player_id: str
-    ) -> bool:
+    async def unregister_device(self, db: Session, user_id: str, player_id: str) -> bool:
         """Unregister device"""
         device = (
             db.query(DeviceToken)
