@@ -107,9 +107,9 @@ class TestAdminAdsEndpoints:
         db.add(ad)
         db.commit()
 
-        before = datetime.now(timezone.utc)
+        before = datetime.now(timezone.utc).replace(tzinfo=None)
         authenticated_admin_client.post(f"/api/admin/ads/{ad.id}/publish")
-        after = datetime.now(timezone.utc)
+        after = datetime.now(timezone.utc).replace(tzinfo=None)
 
         db.refresh(ad)
         assert ad.published_at is not None

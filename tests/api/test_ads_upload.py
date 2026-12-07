@@ -53,7 +53,7 @@ class TestAdImageUpload:
             files={"file": ("test.pdf", io.BytesIO(pdf_data), "application/pdf")},
         )
         assert response.status_code == 400
-        assert "not allowed" in response.json()["detail"]
+        assert "not allowed" in response.json()["message"]
 
     def test_upload_image_rejects_oversized(self, authenticated_client):
         """Upload rejects files larger than 5 MB."""
@@ -65,7 +65,7 @@ class TestAdImageUpload:
             files={"file": ("large.jpg", io.BytesIO(large_data), "image/jpeg")},
         )
         assert response.status_code == 400
-        assert "too large" in response.json()["detail"]
+        assert "too large" in response.json()["message"]
 
     def test_upload_image_requires_auth(self, client):
         """Upload requires authentication."""
