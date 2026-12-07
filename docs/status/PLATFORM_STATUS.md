@@ -1,12 +1,12 @@
 # PLATFORM STATUS — AUTHORITATIVE SOURCE
 
-**Last Updated**: December 7, 2026
-**Branch**: `ios/phase-1-project`
-**HEAD (ios/phase-1-project)**: `c08b4070`
+**Last Updated**: December 7, 2026 (final)
+**Branch**: `ios/phase-2-auth`
+**HEAD (ios/phase-2-auth)**: `57c9e900`
 **HEAD (ios/altstore-delivery)**: `5c81e9c8`
 **HEAD (main)**: `1165a048`
-**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 1/6 complete | all 3 iOS backend decisions resolved | 0 dependency vulns
-**Version**: 4.9.0 (backend) | iOS Phase 1/6 complete
+**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 2-3/6 complete | Sprint O atomic debit | 0 dependency vulns
+**Version**: 4.9.0 (backend) | iOS Phase 2-3/6 complete
 
 ---
 
