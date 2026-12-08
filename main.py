@@ -12,7 +12,6 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware as FastAPICORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -20,6 +19,7 @@ from app.api.admin.alerts import router as alerts_router
 from app.api.admin.analytics import router as admin_analytics_router
 from app.api.admin.router import router as admin_router
 from app.api.auth_routes import router as auth_router
+from app.api.billing.addons import router as addons_router
 from app.api.billing.router import router as billing_router
 from app.api.compatibility_routes import router as compatibility_router
 from app.api.core.analytics import router as analytics_router
@@ -33,19 +33,18 @@ from app.api.core.forwarding import router as forwarding_router
 from app.api.core.gdpr import router as gdpr_router
 from app.api.core.google_oauth import router as google_oauth_router
 from app.api.core.mfa import router as mfa_router
+from app.api.core.monitoring import router as monitoring_router
 from app.api.core.notification_endpoints import router as notification_router
+from app.api.core.push_notifications import router as push_router
 from app.api.core.quotas import router as quotas_router
 from app.api.core.referrals import router as referrals_router
+from app.api.core.services import router as services_router
+from app.api.core.telegram import router as telegram_router
 from app.api.core.user_insights import router as user_insights_router
 from app.api.core.user_settings import auth_router as user_auth_router
-from app.api.core.user_settings_endpoints import (
-    router as user_settings_endpoints_router,
-)
-from app.api.core.telegram import router as telegram_router
-from app.api.core.services import router as services_router
+from app.api.core.user_settings_endpoints import router as user_settings_endpoints_router
 from app.api.core.waitlist import router as waitlist_router
 from app.api.core.webhooks import router as webhooks_router
-from app.api.core.monitoring import router as monitoring_router
 
 # OLD whitelabel router removed - using whitelabel_endpoints.py via core router
 # from app.api.core.whitelabel import router as whitelabel_router
@@ -61,10 +60,9 @@ from app.api.verification.carrier_endpoints import router as carrier_router
 from app.api.verification.error_tracking import router as error_tracking_router
 from app.api.verification.outcome_endpoint import router as outcome_router
 from app.api.verification.pricing_endpoints import router as pricing_router
-from app.api.verification.router import router as verification_router
-from app.api.billing.addons import router as addons_router
-from app.api.verification.tv_webhook import router as tv_webhook_router
 from app.api.verification.reuse_endpoint import router as reuse_router
+from app.api.verification.router import router as verification_router
+from app.api.verification.tv_webhook import router as tv_webhook_router
 from app.api.websocket_endpoints import router as websocket_router
 from app.core.config import get_settings
 from app.core.database import get_db
@@ -72,7 +70,6 @@ from app.core.lifespan import lifespan
 from app.core.logging import get_logger, setup_logging
 from app.core.unified_error_handling import setup_unified_middleware
 from app.core.unified_rate_limiting import setup_unified_rate_limiting
-from app.middleware.csrf_middleware import CSRFMiddleware
 from app.middleware.logging import RequestLoggingMiddleware
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.tier_verification import tier_verification_middleware
@@ -214,6 +211,9 @@ def create_app() -> FastAPI:
     # Notification endpoints
     fastapi_app.include_router(notification_router)
 
+    # Push notification endpoints (iOS + web)
+    fastapi_app.include_router(push_router, prefix="/api")
+
     # Dashboard APIs
     fastapi_app.include_router(dashboard_router)
 
@@ -228,9 +228,7 @@ def create_app() -> FastAPI:
     from app.api.admin.gdpr_admin import router as gdpr_admin_router
     from app.api.billing.history import router as billing_history_router
     from app.api.core.dashboard_activity import router as dashboard_activity_router
-    from app.api.core.router import (
-        router as core_router,  # ✅ CORE ROUTER (OneSignal, Push, etc.)
-    )
+    from app.api.core.router import router as core_router  # ✅ CORE ROUTER (OneSignal, Push, etc.)
     from app.api.core.textverified_balance import router as textverified_balance_router
     from app.api.core.whitelabel_endpoints import router as whitelabel_endpoints_router
 
@@ -247,9 +245,7 @@ def create_app() -> FastAPI:
     fastapi_app.include_router(mfa_router)
     fastapi_app.include_router(currencies_router)
     fastapi_app.include_router(whitelabel_endpoints_router)  # ✅ WHITELABEL ENABLED
-    fastapi_app.include_router(
-        core_router
-    )  # ✅ CORE ROUTER — no prefix, routers carry their own /api prefix
+    fastapi_app.include_router(core_router)  # ✅ CORE ROUTER — no prefix, routers carry their own /api prefix
     fastapi_app.include_router(disputes_router)
     fastapi_app.include_router(telegram_router)
     fastapi_app.include_router(gdpr_admin_router, prefix="/api")
@@ -269,6 +265,7 @@ def create_app() -> FastAPI:
     fastapi_app.include_router(pricing_router, prefix="/api")
 
     from app.api.core.stock_watch import router as stock_watch_router
+
     fastapi_app.include_router(stock_watch_router, prefix="/api")
 
     # Version 1 API
@@ -279,8 +276,6 @@ def create_app() -> FastAPI:
     fastapi_app.include_router(preview_router)
 
     # ============== DIAGNOSTICS ==============
-    templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
-
     @fastapi_app.get("/api/diagnostics")
     async def diagnostics(db: Session = Depends(get_db)):
         """System diagnostics endpoint."""
@@ -294,13 +289,7 @@ def create_app() -> FastAPI:
             "version": settings.version,
             "database": db_status,
             "static_files": {"mounted": STATIC_DIR.exists()},
-            "templates": {
-                "count": (
-                    len(list(TEMPLATES_DIR.glob("*.html")))
-                    if TEMPLATES_DIR.exists()
-                    else 0
-                )
-            },
+            "templates": {"count": (len(list(TEMPLATES_DIR.glob("*.html"))) if TEMPLATES_DIR.exists() else 0)},
         }
 
     return fastapi_app
