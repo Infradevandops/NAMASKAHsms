@@ -44,6 +44,12 @@ class User(BaseModel):
     mfa_secret = Column(String(64), nullable=True)
     mfa_enabled = Column(Boolean, default=False, nullable=False)
 
+    # Push notifications (iOS + web)
+    push_enabled = Column(Boolean, default=True, nullable=False)
+    push_verification_alerts = Column(Boolean, default=True, nullable=False)
+    push_payment_alerts = Column(Boolean, default=True, nullable=False)
+    push_promotional_alerts = Column(Boolean, default=False, nullable=False)
+
     # Google OAuth fields
     google_id = Column(String(255), nullable=True, index=True)
     provider = Column(String(50), default="email", nullable=False)

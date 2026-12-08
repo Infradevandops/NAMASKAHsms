@@ -57,6 +57,7 @@ async def refresh_token(request: Request, db: Session = Depends(get_db)):
     response = JSONResponse(
         content={
             "access_token": tokens["access_token"],
+            "refresh_token": tokens.get("refresh_token"),
             "token_type": tokens["token_type"],
             "expires_in": tokens["expires_in"],
         }
