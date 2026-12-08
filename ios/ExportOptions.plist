@@ -8,7 +8,14 @@
     <false/>
     <key>stripSwiftSymbols</key>
     <true/>
-    <key>thinning</key>
-    <string>&lt;none&gt;</string>
+    <key>signingStyle</key>
+    <string>automatic</string>
+    <key>teamID</key>
+    <string></string>
+    <key>provisioningProfiles</key>
+    <dict>
+        <key>app.vrenum.ios</key>
+        <string>Vrenum Ad Hoc</string>
+    </dict>
 </dict>
 </plist>
