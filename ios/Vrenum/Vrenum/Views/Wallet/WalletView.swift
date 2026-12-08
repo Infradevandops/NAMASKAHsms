@@ -1,148 +1,176 @@
 import SwiftUI
+import SafariServices
 
 struct WalletView: View {
-    @EnvironmentObject var session: SessionStore
-    @State private var balance: Double = 0
+    @EnvironmentObject var sessionStore: SessionStore
+    @State private var balance: Decimal = 0
     @State private var transactions: [Transaction] = []
-    @State private var depositAmount: String = ""
     @State private var isLoading = false
+    @State private var showSafari = false
+    @State private var paymentURL: URL?
+
+    struct Transaction: Decodable, Identifiable {
+        let id: String
+        let type: String
+        let amount: Decimal
+        let description: String
+        let createdAt: String
+
+        enum CodingKeys: String, CodingKey {
+            case id
+            case type
+            case amount
+            case description
+            case createdAt = "created_at"
+        }
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             VStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Available Balance")
+                // Balance Card
+                VStack(spacing: 8) {
+                    Text("Balance")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(String(format: "$%.2f", balance))
-                        .font(.title.bold())
+                        .foregroundColor(.gray)
+                    Text("$\(String(format: "%.2f", Double(balance.description) ?? 0))")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundColor(.green)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
                 .padding()
-                .background(.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                .background(Color.green.opacity(0.1))
+                .cornerRadius(12)
 
-                VStack(spacing: 12) {
-                    Text("Add Credits")
-                        .font(.headline)
-
-                    TextField("Amount (USD)", text: $depositAmount)
-                        .keyboardType(.decimalPad)
-                        .padding()
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
-
-                    Button(action: { Task { await initializePayment() } }) {
-                        Group {
-                            if isLoading {
-                                ProgressView()
-                            } else {
-                                Text("Proceed to Payment")
-                                    .fontWeight(.semibold)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.accentColor)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                // Add Credits Button
+                Button(action: addCredits) {
+                    HStack {
+                        Image(systemName: "plus.circle.fill")
+                        Text("Add Credits")
                     }
-                    .disabled(isLoading || depositAmount.isEmpty)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.blue)
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
                 }
-                .padding()
 
+                // Transactions List
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Transaction History")
                         .font(.headline)
 
                     if transactions.isEmpty {
                         Text("No transactions yet")
-                            .foregroundStyle(.secondary)
+                            .font(.caption)
+                            .foregroundColor(.gray)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding()
                     } else {
-                        ForEach(transactions, id: \.id) { tx in
-                            HStack {
+                        List {
+                            ForEach(transactions) { transaction in
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(tx.description)
-                                        .font(.subheadline.bold())
-                                    Text(tx.date)
+                                    HStack {
+                                        Text(transaction.description)
+                                            .font(.subheadline)
+                                        Spacer()
+                                        Text("\(transaction.type == "credit" ? "+" : "-")$\(String(format: "%.2f", Double(transaction.amount.description) ?? 0))")
+                                            .font(.subheadline)
+                                            .foregroundColor(transaction.type == "credit" ? .green : .red)
+                                    }
+                                    Text(transaction.createdAt)
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundColor(.gray)
                                 }
-                                Spacer()
-                                Text(String(format: "%+.2f", tx.amount))
-                                    .font(.subheadline.bold())
-                                    .foregroundStyle(tx.amount > 0 ? .green : .red)
                             }
-                            .padding()
-                            .background(.gray.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
                         }
+                        .frame(height: 300)
                     }
                 }
-                .padding()
 
                 Spacer()
             }
+            .padding()
             .navigationTitle("Wallet")
-            .onAppear { Task { await loadWallet() } }
+            .onAppear(perform: loadWallet)
+            .refreshable {
+                await refreshWallet()
+            }
+            .sheet(isPresented: $showSafari) {
+                if let url = paymentURL {
+                    SafariView(url: url)
+                }
+            }
         }
     }
 
-    private func loadWallet() async {
-        do {
-            var req = URLRequest(url: Config.baseURL.appendingPathComponent("api/wallet/balance"))
-            req.httpMethod = "GET"
-            let (data, resp) = try await session.perform(req)
-            if resp.statusCode == 200 {
-                let body = try JSONDecoder().decode(BalanceResponse.self, from: data)
-                await MainActor.run { balance = body.balance }
-            }
-
-            req = URLRequest(url: Config.baseURL.appendingPathComponent("api/wallet/transactions"))
-            req.httpMethod = "GET"
-            let (data2, resp2) = try await session.perform(req)
-            if resp2.statusCode == 200 {
-                let body = try JSONDecoder().decode(TransactionsResponse.self, from: data2)
-                await MainActor.run { transactions = body.transactions }
-            }
-        } catch {}
-    }
-
-    private func initializePayment() async {
-        guard let amount = Double(depositAmount) else { return }
+    private func loadWallet() {
         isLoading = true
-        defer { isLoading = false }
+        Task {
+            do {
+                async let balanceResponse = sessionStore.transport.get("/api/wallet/balance")
+                async let transactionsResponse = sessionStore.transport.get("/api/wallet/transactions?limit=10")
 
-        do {
-            var req = URLRequest(url: Config.baseURL.appendingPathComponent("api/wallet/paystack/initialize"))
-            req.httpMethod = "POST"
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.httpBody = try JSONSerialization.data(withJSONObject: ["amount_usd": amount])
+                let balanceData = try await balanceResponse
+                let transactionsData = try await transactionsResponse
 
-            let (data, resp) = try await session.perform(req)
-            if resp.statusCode == 200 {
-                let body = try JSONDecoder().decode(PaymentInitResponse.self, from: data)
-                if let url = URL(string: body.authorizationUrl) {
-                    await MainActor.run { UIApplication.shared.open(url) }
+                let balanceInfo = try JSONDecoder().decode(BalanceInfo.self, from: balanceData)
+                let txns = try JSONDecoder().decode([Transaction].self, from: transactionsData)
+
+                DispatchQueue.main.async {
+                    balance = balanceInfo.balance
+                    transactions = txns
+                    isLoading = false
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    isLoading = false
                 }
             }
-        } catch {}
+        }
+    }
+
+    private func refreshWallet() async {
+        loadWallet()
+    }
+
+    private func addCredits() {
+        Task {
+            do {
+                let response = try await sessionStore.transport.post(
+                    "/api/wallet/paystack/initialize",
+                    body: ["amount": 50]
+                )
+                let payment = try JSONDecoder().decode(PaymentInit.self, from: response)
+                DispatchQueue.main.async {
+                    paymentURL = URL(string: payment.authorizationUrl)
+                    showSafari = true
+                }
+            } catch {
+                print("Payment initialization failed: \(error)")
+            }
+        }
     }
 }
 
-struct Transaction: Decodable {
-    let id: String
-    let amount: Double
-    let description: String
-    let date: String
+struct BalanceInfo: Decodable {
+    let balance: Decimal
 }
 
-struct TransactionsResponse: Decodable {
-    let transactions: [Transaction]
-}
-
-struct PaymentInitResponse: Decodable {
+struct PaymentInit: Decodable {
     let authorizationUrl: String
+
     enum CodingKeys: String, CodingKey {
         case authorizationUrl = "authorization_url"
     }
+}
+
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: UIViewControllerRepresentableContext<SafariView>) -> SFSafariViewController {
+        return SFSafariViewController(url: url)
+    }
+
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: UIViewControllerRepresentableContext<SafariView>) {}
 }

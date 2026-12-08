@@ -1,57 +1,97 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @EnvironmentObject var session: SessionStore
-    @State private var balance: Double = 0
-    @State private var recentVerifications: [VerificationSummary] = []
+    @EnvironmentObject var sessionStore: SessionStore
+    @State private var user: UserProfile?
+    @State private var balance: Decimal = 0
+    @State private var recentVerifications: [VerificationHistory] = []
     @State private var isLoading = false
 
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Available Balance")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(String(format: "$%.2f", balance))
-                        .font(.title.bold())
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
-                .background(.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+    struct UserProfile: Decodable {
+        let id: String
+        let email: String
+        let tier: String
+    }
 
+    struct VerificationHistory: Decodable, Identifiable {
+        let id: String
+        let service: String
+        let country: String
+        let status: String
+        let createdAt: String
+
+        enum CodingKeys: String, CodingKey {
+            case id
+            case service
+            case country
+            case status
+            case createdAt = "created_at"
+        }
+    }
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 16) {
+                // Balance Card
+                VStack(spacing: 8) {
+                    Text("Available Credits")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                    Text("$\(String(format: "%.2f", Double(balance.description) ?? 0))")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundColor(.green)
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.gray.opacity(0.1))
+                .cornerRadius(12)
+
+                // Tier Badge
+                if let user = user {
+                    HStack {
+                        Text("Tier:")
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                        Text(user.tier.capitalized)
+                            .font(.caption)
+                            .padding(6)
+                            .background(tierColor(user.tier))
+                            .foregroundColor(.white)
+                            .cornerRadius(4)
+                        Spacer()
+                    }
+                }
+
+                // Recent Verifications
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Recent Verifications")
                         .font(.headline)
 
-                    if isLoading {
-                        ProgressView()
-                    } else if recentVerifications.isEmpty {
+                    if recentVerifications.isEmpty {
                         Text("No verifications yet")
-                            .foregroundStyle(.secondary)
+                            .font(.caption)
+                            .foregroundColor(.gray)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding()
                     } else {
-                        ForEach(recentVerifications, id: \.id) { v in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(v.service)
-                                        .font(.subheadline.bold())
-                                    Text(v.country)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                        VStack(spacing: 8) {
+                            ForEach(recentVerifications) { verification in
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("\(verification.service.capitalized) • \(verification.country)")
+                                            .font(.subheadline)
+                                        Text(verification.createdAt)
+                                            .font(.caption)
+                                            .foregroundColor(.gray)
+                                    }
+                                    Spacer()
+                                    Image(systemName: statusIcon(verification.status))
+                                        .foregroundColor(statusColor(verification.status))
                                 }
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 4) {
-                                    Text(String(format: "$%.2f", v.cost))
-                                        .font(.subheadline.bold())
-                                    Text(v.status)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
+                                .padding(8)
+                                .background(Color.gray.opacity(0.05))
+                                .cornerRadius(6)
                             }
-                            .padding()
-                            .background(.gray.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
                         }
                     }
                 }
@@ -60,46 +100,72 @@ struct DashboardView: View {
             }
             .padding()
             .navigationTitle("Dashboard")
-            .onAppear { Task { await loadDashboard() } }
+            .onAppear(perform: loadDashboard)
+            .refreshable {
+                await refreshDashboard()
+            }
         }
     }
 
-    private func loadDashboard() async {
+    private func loadDashboard() {
         isLoading = true
-        defer { isLoading = false }
+        Task {
+            do {
+                async let userResponse = sessionStore.transport.get("/api/auth/me")
+                async let balanceResponse = sessionStore.transport.get("/api/wallet/balance")
+                async let historyResponse = sessionStore.transport.get("/api/verify/history?limit=5")
 
-        do {
-            var req = URLRequest(url: Config.baseURL.appendingPathComponent("api/wallet/balance"))
-            req.httpMethod = "GET"
-            let (data, resp) = try await session.perform(req)
-            if resp.statusCode == 200 {
-                let body = try JSONDecoder().decode(BalanceResponse.self, from: data)
-                await MainActor.run { balance = body.balance }
-            }
+                let userData = try await userResponse
+                let balanceData = try await balanceResponse
+                let historyData = try await historyResponse
 
-            req = URLRequest(url: Config.baseURL.appendingPathComponent("api/verify/history"))
-            req.httpMethod = "GET"
-            let (data2, resp2) = try await session.perform(req)
-            if resp2.statusCode == 200 {
-                let body = try JSONDecoder().decode(VerificationHistoryResponse.self, from: data2)
-                await MainActor.run { recentVerifications = Array(body.verifications.prefix(5)) }
+                let userProfile = try JSONDecoder().decode(UserProfile.self, from: userData)
+                let balanceInfo = try JSONDecoder().decode(BalanceInfo.self, from: balanceData)
+                let verifications = try JSONDecoder().decode([VerificationHistory].self, from: historyData)
+
+                DispatchQueue.main.async {
+                    user = userProfile
+                    balance = balanceInfo.balance
+                    recentVerifications = verifications
+                    isLoading = false
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    isLoading = false
+                }
             }
-        } catch {}
+        }
+    }
+
+    private func refreshDashboard() async {
+        loadDashboard()
+    }
+
+    private func statusIcon(_ status: String) -> String {
+        switch status {
+        case "completed": return "checkmark.circle.fill"
+        case "failed": return "xmark.circle.fill"
+        default: return "clock.fill"
+        }
+    }
+
+    private func statusColor(_ status: String) -> Color {
+        switch status {
+        case "completed": return .green
+        case "failed": return .red
+        default: return .orange
+        }
+    }
+
+    private func tierColor(_ tier: String) -> Color {
+        switch tier.lowercased() {
+        case "pro": return .orange
+        case "custom": return .red
+        default: return .blue
+        }
     }
 }
 
-struct VerificationSummary: Decodable {
-    let id: String
-    let service: String
-    let country: String
-    let cost: Double
-    let status: String
-}
-
-struct BalanceResponse: Decodable {
-    let balance: Double
-}
-
-struct VerificationHistoryResponse: Decodable {
-    let verifications: [VerificationSummary]
+struct BalanceInfo: Decodable {
+    let balance: Decimal
 }
