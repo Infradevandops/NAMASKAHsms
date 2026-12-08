@@ -1,0 +1,25 @@
+{
+  "name": "Vrenum",
+  "identifier": "app.vrenum.altstore-source",
+  "apps": [
+    {
+      "name": "Vrenum SMS",
+      "bundleIdentifier": "app.vrenum.ios",
+      "developerName": "Vrenum",
+      "subtitle": "SMS Verification Platform",
+      "localizedDescription": "Get virtual phone numbers for SMS verification. Supports 50+ services across multiple countries.",
+      "iconURL": "https://vrenum.app/static/icons/icon-512x512.png",
+      "tintColor": "4CAF50",
+      "screenshotURLs": [],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-07",
+          "localizedDescription": "Initial release - Phase 1-6 complete",
+          "downloadURL": "https://vrenum.app/ios/Vrenum-1.0.0.ipa",
+          "size": 0
+        }
+      ]
+    }
+  ]
+}
