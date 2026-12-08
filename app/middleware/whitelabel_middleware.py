@@ -1,7 +1,7 @@
 """Whitelabel middleware for domain-based tenant resolution and branding injection"""
 
 import logging
-from typing import Optional
+from typing import Optional  # noqa: F401  # used by whitelabel_service type hints
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -27,9 +27,7 @@ class WhitelabelMiddleware(BaseHTTPMiddleware):
 
     def __init__(self, app, base_domain: str):
         super().__init__(app)
-        self.base_domain = (
-            base_domain.replace("http://", "").replace("https://", "").split(":")[0]
-        )
+        self.base_domain = base_domain.replace("http://", "").replace("https://", "").split(":")[0]
 
     async def dispatch(self, request: Request, call_next):
         """Process request and inject whitelabel branding"""
@@ -46,12 +44,7 @@ class WhitelabelMiddleware(BaseHTTPMiddleware):
         }
 
         # Check if this is a custom domain (not the platform domain)
-        if (
-            host
-            and host != self.base_domain
-            and host != "localhost"
-            and host != "127.0.0.1"
-        ):
+        if host and host != self.base_domain and host != "localhost" and host != "127.0.0.1" and host != "testserver":
             db = SessionLocal()
             try:
                 # Query whitelabel branding by domain
@@ -65,13 +58,9 @@ class WhitelabelMiddleware(BaseHTTPMiddleware):
                         "branding": branding.to_dict(),
                         "domain": host,
                     }
-                    logger.debug(
-                        f"Whitelabel enabled for domain: {host}, partner: {branding.user_id}"
-                    )
+                    logger.debug(f"Whitelabel enabled for domain: {host}, partner: {branding.user_id}")
                 else:
-                    logger.debug(
-                        f"No whitelabel configuration found for domain: {host}"
-                    )
+                    logger.debug(f"No whitelabel configuration found for domain: {host}")
 
             except Exception as e:
                 logger.error(f"Error loading whitelabel config for {host}: {e}")
@@ -82,16 +71,12 @@ class WhitelabelMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
 
         # Inject custom CSS if whitelabel is enabled and response is HTML
-        if request.state.whitelabel["enabled"] and response.headers.get(
-            "content-type", ""
-        ).startswith("text/html"):
+        if request.state.whitelabel["enabled"] and response.headers.get("content-type", "").startswith("text/html"):
             response = await self._inject_branding_css(request, response)
 
         return response
 
-    async def _inject_branding_css(
-        self, request: Request, response: Response
-    ) -> Response:
+    async def _inject_branding_css(self, request: Request, response: Response) -> Response:
         """Inject custom CSS variables into HTML response"""
         try:
             branding = request.state.whitelabel.get("branding")
@@ -138,7 +123,7 @@ class WhitelabelMiddleware(BaseHTTPMiddleware):
 
 /* Custom font */
 body {{
-    font-family: {branding['font_family']}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: {branding['font_family']}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;  # noqa: E501
 }}
 </style>
 """

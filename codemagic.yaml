@@ -1,0 +1,163 @@
+---
+workflows:
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # iOS — AltStore IPA build
+  # Triggered on every push to ios/altstore-delivery and ios/phase-* branches.
+  # Produces an unsigned IPA ready for AltStore sideloading.
+  # ─────────────────────────────────────────────────────────────────────────────
+  ios-altstore:
+    name: iOS AltStore Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "ios/altstore-delivery"
+          include: true
+        - pattern: "ios/phase-*"
+          include: true
+      cancel_previous_builds: true
+
+    environment:
+      xcode: 15.4
+      cocoapods: default
+      vars:
+        BUNDLE_ID: app.vrenum.ios
+        XCODE_PROJECT: ios/Vrenum/Vrenum.xcodeproj
+        XCODE_SCHEME: Vrenum
+        IPA_NAME: Vrenum
+
+    scripts:
+      - name: Set build number from git commit count
+        script: |
+          BUILD_NUMBER=$(git rev-list --count HEAD)
+          agvtool new-version -all "$BUILD_NUMBER"
+
+      - name: Run Swift unit tests
+        script: |
+          xcodebuild test \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -destination "platform=iOS Simulator,name=iPhone 15,OS=latest" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            | xcpretty --report junit --output test-results/results.xml
+        test_report: test-results/results.xml
+
+      - name: Build unsigned archive
+        script: |
+          xcodebuild archive \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -archivePath build/$IPA_NAME.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            DEVELOPMENT_TEAM="" \
+            | xcpretty
+
+      - name: Export unsigned IPA
+        script: |
+          xcodebuild -exportArchive \
+            -archivePath build/$IPA_NAME.xcarchive \
+            -exportPath build/ \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            | xcpretty
+
+    artifacts:
+      - build/*.ipa
+      - build/*.xcarchive
+      - TestResults.xcresult
+      - test-results/results.xml
+
+    publishing:
+      email:
+        recipients:
+          - support@vrenum.app
+        notify:
+          success: true
+          failure: true
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Python backend — ads test gate (mirrors the ads-tests CI job)
+  # Runs on every push to ios/altstore-delivery to keep backend green.
+  # ─────────────────────────────────────────────────────────────────────────────
+  python-ads-gate:
+    name: Python Ads Test Gate
+    max_build_duration: 20
+    instance_type: linux_x2
+
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "ios/altstore-delivery"
+          include: true
+        - pattern: "main"
+          include: true
+      cancel_previous_builds: true
+
+    environment:
+      python: "3.11"
+      vars:
+        DATABASE_URL: "sqlite:///:memory:"
+        SECRET_KEY: test-secret-key-for-ci-only-min-32-chars-long
+        JWT_SECRET_KEY: test-jwt-secret-key-for-ci-only-min-32-chars-long
+        ENVIRONMENT: testing
+        TESTING: "1"
+        TEXTVERIFIED_API_KEY: test-key
+        TEXTVERIFIED_USERNAME: test-user
+        PAYSTACK_SECRET_KEY: test-key
+        TELNYX_ENABLED: "false"
+        FIVESIM_ENABLED: "false"
+
+    scripts:
+      - name: Install Python dependencies
+        script: |
+          pip install --upgrade pip wheel
+          pip install -r requirements.txt --prefer-binary
+          pip install -r requirements/requirements-test.txt --prefer-binary
+
+      - name: Verify test collection (0 errors required)
+        script: |
+          python3 -m pytest tests/ --co -q --tb=line --no-header -p no:warnings \
+            2>&1 | tail -3
+          # Fail if any collection errors
+          python3 -m pytest tests/ --co -q --tb=line --no-header -p no:warnings \
+            2>&1 | grep -c "error" | xargs -I{} test {} -eq 0
+
+      - name: Run ads test suite (57 tests, 0 failures required)
+        script: |
+          python3 -m pytest \
+            tests/unit/test_ads_model.py \
+            tests/api/test_ads_admin.py \
+            tests/api/test_ads_user.py \
+            tests/api/test_ads_upload.py \
+            --cov=app/models/ads.py \
+            --cov=app/api/admin/ads.py \
+            --cov=app/api/core/ads.py \
+            --cov=app/api/core/ads_upload.py \
+            --cov-report=xml:coverage-ads.xml \
+            --cov-report=term-missing \
+            --cov-fail-under=80 \
+            --tb=short \
+            -v \
+            --junitxml=test-results/ads-results.xml
+
+    artifacts:
+      - coverage-ads.xml
+      - test-results/ads-results.xml
+
+    publishing:
+      email:
+        recipients:
+          - support@vrenum.app
+        notify:
+          success: false
+          failure: true

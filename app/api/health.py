@@ -16,6 +16,16 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/health", tags=["Health"])
 
 
+@router.get("")
+async def health_check():
+    """Public health check endpoint for monitoring and smoke tests.
+
+    Returns:
+    - status: "healthy" if application is running
+    """
+    return {"status": "healthy", "success": True}
+
+
 @router.get("/textverified")
 async def check_textverified_health(
     user_id: str = Depends(get_current_user_id),
@@ -103,19 +113,13 @@ async def check_app_health(db: Session = Depends(get_db)):
     try:
         from app.services.refund_policy_enforcer import refund_policy_enforcer
 
-        enforcer_status = (
-            "healthy" if refund_policy_enforcer.is_running else "unhealthy"
-        )
+        enforcer_status = "healthy" if refund_policy_enforcer.is_running else "unhealthy"
     except Exception as e:
         logger.error(f"Refund enforcer health check failed: {e}")
         enforcer_status = "unhealthy"
 
     # Determine overall status
-    if (
-        db_status == "unhealthy"
-        or polling_status == "unhealthy"
-        or enforcer_status == "unhealthy"
-    ):
+    if db_status == "unhealthy" or polling_status == "unhealthy" or enforcer_status == "unhealthy":
         overall_status = "unhealthy"
     elif tv_metrics["status"] == "degraded":
         overall_status = "degraded"
@@ -143,6 +147,4 @@ async def monitoring_dashboard(request: Request):
     template_path = Path("templates/monitoring.html")
     if template_path.exists():
         return HTMLResponse(content=template_path.read_text())
-    return HTMLResponse(
-        content="<h1>Monitoring dashboard not found</h1>", status_code=404
-    )
+    return HTMLResponse(content="<h1>Monitoring dashboard not found</h1>", status_code=404)

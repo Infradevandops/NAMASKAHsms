@@ -1,7 +1,7 @@
 """Balance management service with dual-mode support."""
 
 from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Dict, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -102,12 +102,8 @@ class BalanceService:
         """
         balance_info = await BalanceService.get_user_balance(user_id, db)
         cent = Decimal("0.01")
-        current_decimal = Decimal(str(balance_info["balance"])).quantize(
-            cent, rounding=ROUND_HALF_UP
-        )
-        required_decimal = Decimal(str(required_amount)).quantize(
-            cent, rounding=ROUND_HALF_UP
-        )
+        current_decimal = Decimal(str(balance_info["balance"])).quantize(cent, rounding=ROUND_HALF_UP)
+        required_decimal = Decimal(str(required_amount)).quantize(cent, rounding=ROUND_HALF_UP)
         sufficient = current_decimal >= required_decimal
 
         result = {
@@ -118,11 +114,7 @@ class BalanceService:
         }
 
         if not sufficient:
-            result["shortfall"] = float(
-                (required_decimal - current_decimal).quantize(
-                    cent, rounding=ROUND_HALF_UP
-                )
-            )
+            result["shortfall"] = float((required_decimal - current_decimal).quantize(cent, rounding=ROUND_HALF_UP))
 
         return result
 
@@ -149,24 +141,28 @@ class BalanceService:
 
         # Check sufficient balance
         cent = Decimal("0.01")
-        current_credits = Decimal(str(user.credits or 0)).quantize(
-            cent, rounding=ROUND_HALF_UP
-        )
+        # Row-lock the user row for the duration of this transaction to prevent
+        # concurrent purchases from both passing the balance check on the same credits.
+        locked_user = db.query(User).filter(User.id == user.id).with_for_update().first()
+        if not locked_user:
+            return False, "User not found"
+        current_credits = Decimal(str(locked_user.credits or 0)).quantize(cent, rounding=ROUND_HALF_UP)
         debit_amount = Decimal(str(cost)).quantize(cent, rounding=ROUND_HALF_UP)
         if current_credits < debit_amount:
             await mark_verification_failed(
                 db,
                 verification,
                 reason=FailureReason.INSUFFICIENT_BALANCE,
-                error_message=f"Insufficient balance. Required: ${cost:.2f}, Available: ${user.credits:.2f}",
+                error_message=f"Insufficient balance. Required: ${cost:.2f}, Available: ${locked_user.credits:.2f}",
                 refund_eligible=False,
             )
             return False, "Insufficient balance"
 
         try:
-            # Update user credits
-            user.credits = current_credits - debit_amount
-            new_balance = float(user.credits)
+            # Update user credits on the locked row
+            locked_user.credits = current_credits - debit_amount
+            user.credits = locked_user.credits  # keep in-memory object in sync
+            new_balance = float(locked_user.credits)
 
             # 1. Create BalanceTransaction (for accounting)
             balance_tx = BalanceTransaction(
@@ -175,7 +171,7 @@ class BalanceService:
                 amount=-debit_amount,
                 type=TransactionType.DEBIT,
                 description=f"SMS: {service_name} ({country_code})",
-                balance_after=user.credits,
+                balance_after=locked_user.credits,
                 created_at=datetime.now(timezone.utc),
             )
             db.add(balance_tx)

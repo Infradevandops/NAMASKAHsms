@@ -132,6 +132,16 @@ scratch/
 static/dist/
 *.map
 
+# iOS / Xcode
+ios/Vrenum/Vrenum.xcodeproj/project.xcworkspace/xcuserdata/
+ios/Vrenum/Vrenum.xcodeproj/xcuserdata/
+ios/Vrenum/DerivedData/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+ios/build/
+*.ipa
+
 # Archive (historical docs, kept locally only)
 docs/archive/
 node_modules/

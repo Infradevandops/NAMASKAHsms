@@ -1,6 +1,6 @@
 """User-facing ads endpoints — personal ad creation and public ad feed."""
 
-from typing import Optional
+from typing import Optional  # noqa: F401
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -174,6 +174,7 @@ def _serialize(ad: Ad) -> dict:
         "impressions": ad.impressions,
         "clicks": ad.clicks,
         "review_note": ad.review_note,
+        "created_by": ad.created_by,
         "published_at": ad.published_at.isoformat() if ad.published_at else None,
         "expires_at": ad.expires_at.isoformat() if ad.expires_at else None,
         "created_at": ad.created_at.isoformat() if ad.created_at else None,

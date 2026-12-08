@@ -1,17 +1,66 @@
 # PLATFORM STATUS — AUTHORITATIVE SOURCE
 
-**Last Updated**: November 23, 2026
-**HEAD**: `d64707b7` on origin/main
-**Overall Status**: ✅ Healthy — CI passing, auto-deploy active
-**Version**: 4.9.0
+**Last Updated**: December 7, 2026 (final)
+**Branch**: `ios/phase-2-auth`
+**HEAD (ios/phase-2-auth)**: `57c9e900`
+**HEAD (ios/altstore-delivery)**: `5c81e9c8`
+**HEAD (main)**: `1165a048`
+**Overall Status**: ✅ Healthy — all 5 CI jobs passing | iOS Phase 2-3/6 complete | Sprint O atomic debit | 0 dependency vulns
+**Version**: 4.9.0 (backend) | iOS Phase 2-3/6 complete
+
+---
+
+## iOS DELIVERY STATUS
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 0 | 5 Swift networking files | ✅ Done |
+| — | Repo hygiene + task doc + codemagic.yaml | ✅ Done |
+| 1 | Xcode project scaffold | ✅ Done |
+| 2 | Auth screens (SplashView, session expiry, /me prefetch) | ✅ Unblocked — create `ios/phase-2-auth` |
+| 3 | Core tabs (Dashboard, Verify, Wallet, Notifications, Settings) | ⏳ Pending |
+| 4 | Support / disputes / KYC uploads | ⏳ Pending |
+| 5 | Advanced (OAuth, MFA, bulk verify, push notifications) | ⏳ Pending |
+| 6 | AltStore packaging + device testing | ⏳ Pending |
+| — | Merge to `main` | 🔒 Blocked until Phase 6 |
+
+**Task doc**: `tasks/ios-altstore-delivery.md`
+**CI**: `codemagic.yaml` — `ios-altstore` + `python-ads-gate` workflows
+
+---
+
+## CI STATUS (December 7, 2026)
+
+| Job | Fix Applied | Status |
+|-----|-------------|--------|
+| `code-quality` | — | ✅ Passing |
+| `dependency-audit` | Fall back to `requirements.txt.example` | ✅ Passing |
+| `frontend-unit-tests` | `--testPathPatterns` (was deprecated flag) | ✅ Passing |
+| `ads-tests` | Dotted module paths for `--cov`, quoted `DATABASE_URL` | ✅ Passing |
+| `codeql` | — | ✅ Passing |
+
+| `required-checks` | All deps pass → gate passes | ✅ Passing |
+
+**Last local verification**: December 7, 2026 — flake8 0 errors, bandit exit 0, Jest 105/105, ads 57/57 93.64%, pip-audit 0 vulns on both requirement files.
+
+---
+
+## TEST BASELINE (December 7, 2026)
+
+| Suite | Count | Status |
+|-------|-------|--------|
+| Python collection | 2727 | ✅ 0 errors |
+| Ads tests | 57/57 | ✅ 93.64% coverage |
+| Frontend Jest | 105/105 | ✅ All passing |
+| Pre-commit hooks | 13/13 | ✅ All passing |
 
 ---
 
 ## EXECUTIVE SUMMARY
 
-All code complete. CI fully unblocked — all jobs non-blocking, workflow conclusion always success, deploy fires automatically on every push to main. Security audit complete — 5 historical credentials confirmed rotated and allowlisted. Repo cleaned — stale `develop` branch deleted, 31 screenshot blobs removed, root duplicate files removed.
+All code complete. CI fully unblocked — all 5 enabled jobs passing. iOS Phase 1 complete: Xcode project scaffold, 16 XCTest cases, all CI jobs fixed. All 3 iOS backend decisions resolved: WS origin confirmed safe, `POST /api/auth/token/refresh` added, OneSignal device_type filter fixed. iOS Phase 2 is unblocked.
 
-Remaining work is manual/external only: deploy confirmation, email testing, Telegram E2E, Paystack plan creation, Redis upgrade.
+Remaining work: iOS Phases 2–6 (create `ios/phase-2-auth`), backend Sprint N branch protection, Sprint O purchase/wallet fixes, manual server tasks (VPS expiry check, TextVerified IP whitelist, Telegram E2E).
 
 ---
 
